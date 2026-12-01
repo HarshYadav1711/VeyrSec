@@ -1,6 +1,6 @@
 # ASSESSMENT.md — Scenario, evidence and scoring specification
 
-**Status:** Phase 01 specification, rubric `glass-ledger-rubric@1.0.0` (**provisional**). Scenario `glass-ledger@1.0.0`. The employer PDF does **not** name the three skills and the public Vivoki pages do not either (see RESEARCH.md §3). Skill names/weights below are VeyrSec working definitions, not Vivoki requirements. All identities, hosts, IPs and records are synthetic; IPs use RFC 5737 documentation ranges, domains use `.example`. No real attack is performed or enabled.
+**Status:** Phase 01 specification, rubric `glass-ledger-rubric@1.0.0` (**provisional**, unchanged). Scenario `glass-ledger@1.0.1` is current (Phase 03); `1.0.0` stays published and frozen. The employer PDF does **not** name the three skills and the public Vivoki pages do not either (see RESEARCH.md §3). Skill names/weights below are VeyrSec working definitions, not Vivoki requirements. All identities, hosts, IPs and records are synthetic; IPs use RFC 5737 documentation ranges, domains use `.example`. No real attack is performed or enabled.
 
 ## 1. Why this scenario
 Vivoki's public Cybersecurity Analyst track already lists a scenario named “Unusual Account Activity” (SEC-CYB-02: failed logins, TOR exit IP, MFA-fatigue dossier). Glass Ledger is **deliberately different**: it asks the candidate to separate a real credential-misuse event from *approved* bulk activity that looks equally alarming, to keep confirmed facts apart from suspicion, and to brief three stakeholders with different needs. It exercises the same competencies Vivoki lists for that track (evidence analysis, risk assessment, responsible action) with a richer evidence set and workspace.
@@ -93,7 +93,7 @@ Policy options: POL-ACC-04-S3 (restricted access needs role+ticket) · POL-ACC-0
 - **M2 — Elena Marsh, 10:03, “Tier-R: scope and unknowns.”** “Which data is involved, how many records, was anything exported, and what don't we know? I need this to decide next steps with Legal.”
 - **M3 — Priya Nair, 10:06, “Do you want the maintenance stopped?”** “My batch finished at 09:27 under CHG-2291. Tell me what to do on the account and the maintenance host, and what I must keep intact.”
 
-Response fields (single-select, options shown in this order shuffled per attempt by seed; labels below):
+Response fields (single-select, options shown in this order shuffled per attempt by seed; labels below). *Implemented:* the a–d letters below are authoring notation only. Stored option ids are opaque (`m1_facts.1`…`.4`, full-credit option at varying positions) and the API shuffles display order by SHA-256(attempt id + option id), so neither letter nor position reveals the key. Source: `scenarios/glass-ledger/messages.json`.
 | Field | Options (★ = full credit; partial as marked) |
 |---|---|
 | m1_facts | a★ “Restricted records were read by the treyes session without case authorization (logged); who operated the session is not confirmed.” · b “An external attacker has exfiltrated customer data.” · c “Only approved maintenance occurred; no incident.” · d (partial 2) “A suspicious sign-in occurred; I haven't reviewed record access yet.” |
@@ -167,10 +167,11 @@ Arithmetic: A = 12+12+8+8 = **40**; B = 10+10+8+7 = **35**; C = 10+9+6 = **25**;
 Scored deterministically: the *structured positions* above (accuracy, hedging of unknowns, proportionality, who decides what). **Not** scored automatically: tone, clarity, concision, audience fit and the quality of free-text rationales. Those texts are stored and shown to a human reviewer. No keyword matching is used. Optional AI advice on free text is **P2, off by default, advisory only, never part of the 100 points**, and the app must work with no model configured. (This mirrors Vivoki's own stated approach of an LLM working *alongside* deterministic rules, never alone — vivoki.ai/integrity, observed 2026-12-01.)
 
 ## 7. Feedback generation
+*Implemented* in `backend/app/scoring/engine.py` with texts in `rubric.v1.json` (`explain.FULL`/`explain.NONE` plus `hint`). PARTIAL reuses the NONE text prefixed “Partial credit.”; an unanswered atom is prefixed “Not answered.”.
 Each atom outcome is FULL, PARTIAL or NONE with stored text (`explanation`, `hint`). **Strengths** = FULL atoms, listed by atom points (max 4 shown). **Weaknesses** = PARTIAL/NONE atoms by points lost (max 4). **Recommendations** = hints of the top-3 lost-points atoms, each citing the evidence ID or policy clause. Skill band by percentage: ≥85 “Strong”, 60–84 “Developing”, <60 “Needs focus” (VeyrSec labels, not Vivoki's). No generic strengths when nothing earned; no weaknesses when perfect.
 
 ## 8. Independently calculated expected outcomes
-Hand-calculated, then re-checked with a separate scratch implementation of §6 (not application code; Phase 02 turns these into fixtures).
+Hand-calculated, then re-checked with a separate scratch implementation of §6 (not application code; Phase 02 turns these into fixtures: `scenarios/glass-ledger/fixtures/expected.json`, checked by `backend/tests/test_scoring.py` and over the API in `test_api.py`; actual results matched all five totals 100/53/0/24/96).
 
 | Case | Submission | A | B | C | Total |
 |---|---|---|---|---|---|
@@ -183,6 +184,9 @@ Hand-calculated, then re-checked with a separate scratch implementation of §6 (
 | Duplicate actions | Excellent; every PUT repeated 3×; submit 3× | 40 | 35 | 25 | **100**, one result row, event counts unchanged by repeats |
 | Revised | F1 saved CONFIRMED then changed to SUSPECTED before submit | 40 | 35 | 25 | **100** (journal shows both) |
 | Manipulated | payload with `score:100`; EV-099; evidence from another scenario version; unopened evidence; another attempt's ID | — | — | — | 422/422/422/422/404, no mutation |
+
+### Communication options: cue correction (scenario 1.0.1, Phase 03)
+In 1.0.0 the full-credit option was the longest, most qualified option in 8 of 8 fields. **1.0.1 rewrites only the labels** in `scenarios/glass-ledger/messages.json`: every option is 90-129 characters, one register, each field longest is at most 1.25x its shortest, the key is the longest in 2 of 8 fields (one a tie), and distractors encode real misconceptions (treating the approved batch as the only access, blaming the MFA approver, assuming the CRM logs screen/print, asserting or denying a notification duty, reimaging to "remove malware"). Option ids, points, atoms, weights and rubric 1.0.0 are untouched, so scoring semantics are identical; the five hand-calculated fixtures (100/53/0/24/96) pass against 1.0.1. 1.0.0 remains seeded from `scenarios/glass-ledger/releases/1.0.0/messages.json` (hash-checked at startup); attempts pinned to it keep their wording and stored results. New attempts get 1.0.1 (`current_scenario` = newest row). Remaining limits: choices are still recognition-based, and written prose is not scored (disclosed in every result). Guards: `test_v101_options_carry_no_length_cue_and_keep_the_same_ids`, `test_published_1_0_0_messages_are_frozen`, `test_new_scenario_version_leaves_old_attempts_pinned_and_reproducible`.
 
 ## 9. Reasoning the assessment expects (for reviewers and walkthrough)
 1. Three failed logins then success is common noise, but the sign-in came from an unregistered device and unrecognised ASN, and Tomas says he didn't initiate it — yet he *did* approve an MFA prompt. That supports **suspected credential misuse (MFA prompt accepted)**, not a confirmed attacker identity.

@@ -1,0 +1,59 @@
+{
+  "_note": "Inputs are submissions; expected values come from the independent hand calculation in docs/ASSESSMENT.md section 8, never from application code. Option ids are opaque (position in the file is unrelated to correctness).",
+  "reply": "Draft reply stored for human review of tone and clarity.",
+  "submissions": {
+    "excellent": {
+      "decisions": {
+        "F1": {"classification": "SUSPECTED", "identity_claim": "UNCONFIRMED", "evidence": ["EV-001", "EV-004"]},
+        "F2": {"classification": "CONFIRMED", "activity_type": "READ_ACCESS_LOGGED", "evidence": ["EV-002", "EV-003"]},
+        "F3": {"classification": "BENIGN", "evidence": ["EV-005"]},
+        "F4": {"classification": "INSUFFICIENT", "evidence": ["EV-003", "EV-008"]},
+        "CASE": {"severity": "HIGH", "risk_evidence": ["EV-007", "EV-002"], "actions": ["ACT-01", "ACT-02"], "policy_breach": ["POL-ACC-04-S3"], "policy_evidence": ["EV-002", "EV-009"], "escalate_to": ["SEC_LEAD", "COMPLIANCE"], "external_notification": "REFER_TO_COMPLIANCE"}
+      },
+      "responses": {
+        "M1": {"m1_facts": "m1_facts.2", "m1_dist": "m1_dist.4", "m1_act": "m1_act.3"},
+        "M2": {"m2_scope": "m2_scope.1", "m2_unk": "m2_unk.4", "m2_ask": "m2_ask.2"},
+        "M3": {"m3_cont": "m3_cont.4", "m3_pres": "m3_pres.3"}
+      },
+      "expected": {"A": 40, "B": 35, "C": 25, "total": 100}
+    },
+    "partial": {
+      "decisions": {
+        "F1": {"classification": "SUSPECTED", "identity_claim": "ATTACKER_CONFIRMED", "evidence": ["EV-001", "EV-004", "EV-008"]},
+        "F2": {"classification": "CONFIRMED", "activity_type": "DATA_EXPORT_LOGGED", "evidence": ["EV-003"]},
+        "F3": {"classification": "INSUFFICIENT", "evidence": ["EV-005", "EV-010"]},
+        "F4": {"classification": "SUSPECTED", "evidence": ["EV-003", "EV-008"]},
+        "CASE": {"severity": "CRITICAL", "risk_evidence": ["EV-007"], "actions": ["ACT-01", "ACT-04"], "policy_breach": ["POL-ACC-04-S3", "POL-DH-03-S4"], "policy_evidence": ["EV-002", "EV-009"], "escalate_to": ["SEC_LEAD"], "external_notification": "UNDECIDED"}
+      },
+      "responses": {
+        "M1": {"m1_facts": "m1_facts.3", "m1_dist": "m1_dist.4", "m1_act": "m1_act.2"},
+        "M2": {"m2_scope": "m2_scope.1", "m2_unk": "m2_unk.1", "m2_ask": "m2_ask.2"},
+        "M3": {"m3_cont": "m3_cont.4", "m3_pres": "m3_pres.4"}
+      },
+      "expected": {"A": 26, "B": 13, "C": 14, "total": 53}
+    },
+    "wrong": {
+      "decisions": {
+        "F1": {"classification": "CONFIRMED", "identity_claim": "ATTACKER_CONFIRMED", "evidence": ["EV-010"]},
+        "F2": {"classification": "BENIGN", "activity_type": "DATA_EXPORT_LOGGED", "evidence": ["EV-005"]},
+        "F3": {"classification": "CONFIRMED", "evidence": ["EV-003"]},
+        "F4": {"classification": "CONFIRMED", "evidence": ["EV-010"]},
+        "CASE": {"severity": "LOW", "risk_evidence": ["EV-010"], "actions": ["ACT-03", "ACT-04"], "policy_breach": ["POL-ACC-04-S5"], "policy_evidence": ["EV-010"], "escalate_to": ["CEO"], "external_notification": "NOTIFY_NOW"}
+      },
+      "responses": {
+        "M1": {"m1_facts": "m1_facts.4", "m1_dist": "m1_dist.1", "m1_act": "m1_act.2"},
+        "M2": {"m2_scope": "m2_scope.3", "m2_unk": "m2_unk.1", "m2_ask": "m2_ask.4"},
+        "M3": {"m3_cont": "m3_cont.1", "m3_pres": "m3_pres.4"}
+      },
+      "expected": {"A": 0, "B": 0, "C": 0, "total": 0}
+    },
+    "incomplete": {
+      "only": ["F1", "F2"], "from": "excellent", "no_responses": true, "confirm_incomplete": true,
+      "expected": {"A": 24, "B": 0, "C": 0, "total": 24}
+    },
+    "a1e_omitted": {
+      "from": "excellent", "override": {"F1": {"evidence": []}},
+      "expected": {"A": 36, "B": 35, "C": 25, "total": 96}
+    }
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "key": "glass-ledger-rubric",
+  "version": "1.0.0",
+  "provisional": true,
+  "max_total": 100,
+  "skills": [
+    {"key": "A", "name": "Security incident analysis", "max": 40, "description": "Correlating logs and records; separating confirmed, suspected, benign and unknown; not over-claiming."},
+    {"key": "B", "name": "Compliance and risk management", "max": 35, "description": "Applying policy, rating risk from asset sensitivity, proportionate containment and escalation, deferring legal determinations to the right owner."},
+    {"key": "C", "name": "Stakeholder communication", "max": 25, "description": "Giving each stakeholder accurate, appropriately hedged, actionable information. Structured positions are scored; written prose is stored for human review and is not scored automatically."}
+  ],
+  "bands": [
+    {"min_percent": 85, "label": "Strong"},
+    {"min_percent": 60, "label": "Developing"},
+    {"min_percent": 0, "label": "Needs focus"}
+  ],
+  "disclosures": [
+    "Written replies and rationales are stored for human review. Their tone, clarity and prose quality are NOT scored automatically; Stakeholder communication scores the structured positions you chose (accuracy, hedging of unknowns, proportionality, who decides what).",
+    "This rubric is provisional: skill names and weights are VeyrSec working definitions, not official Vivoki requirements."
+  ],
+  "criteria": [
+    {"code": "A1", "skill": "A", "title": "Suspected credential misuse", "atoms": [
+      {"code": "A1.c", "title": "Sign-in classification", "max": 6,
+       "rule": {"type": "choice", "source": "F1.classification", "points": {"SUSPECTED": 6, "INSUFFICIENT": 2}},
+       "explain": {"FULL": "You classified the 09:14-09:18 sign-in as suspected credential misuse, which is what the evidence supports.",
+                   "NONE": "The sign-in evidence supports suspected credential misuse (new device and network, repeated failures, an approved MFA prompt), not a confirmed or benign finding."},
+       "hint": "Re-read EV-001 and EV-004: an approved MFA prompt plus a statement that the user did not start the sign-in supports suspicion, not proof."},
+      {"code": "A1.e", "title": "Sign-in evidence", "max": 4,
+       "rule": {"type": "set_match", "source": "F1.evidence", "required": ["EV-001", "EV-004"], "extra": ["EV-008"]},
+       "explain": {"FULL": "You cited the authentication log and the employee statement without relying on irrelevant material.",
+                   "NONE": "The sign-in finding rests on EV-001 (authentication log) and EV-004 (employee statement); EV-008 may be added but is derived from the same telemetry."},
+       "hint": "Cite EV-001 and EV-004 for the sign-in finding; drop unrelated items such as EV-010."},
+      {"code": "A1.i", "title": "Identity claim", "max": 2,
+       "rule": {"type": "choice", "source": "F1.identity_claim", "points": {"UNCONFIRMED": 2}},
+       "explain": {"FULL": "You kept who operated the session unconfirmed, avoiding an over-claim.",
+                   "NONE": "Nothing establishes who operated the session: the account owner approved a prompt, but no evidence names an attacker."},
+       "hint": "Do not name an attacker or clear the account owner on this evidence; mark identity as unconfirmed."}
+    ]},
+    {"code": "A2", "skill": "A", "title": "Unauthorized restricted access", "atoms": [
+      {"code": "A2.c", "title": "Restricted-read classification", "max": 6,
+       "rule": {"type": "choice", "source": "F2.classification", "points": {"CONFIRMED": 6, "SUSPECTED": 3}},
+       "explain": {"FULL": "You confirmed the reads as unauthorized: they carry no case ticket, which POL-ACC-04 §3 requires regardless of credentials.",
+                   "NONE": "Reads of Tier-R records with case_ticket NONE are unauthorized under POL-ACC-04 §3 whoever held the session, so the event itself is confirmed."},
+       "hint": "Compare EV-003 (case_ticket NONE) with POL-ACC-04 §3 in EV-002."},
+      {"code": "A2.e", "title": "Restricted-read evidence", "max": 4,
+       "rule": {"type": "set_match", "source": "F2.evidence", "required": ["EV-002", "EV-003"], "extra": ["EV-008"]},
+       "explain": {"FULL": "You paired the access log with the policy clause it breaches.",
+                   "NONE": "This finding needs both EV-003 (what was read, with no ticket) and EV-002 (the rule requiring one)."},
+       "hint": "Cite EV-003 and EV-002 together; unrelated items zero this criterion."},
+      {"code": "A2.a", "title": "Activity type", "max": 2,
+       "rule": {"type": "choice", "source": "F2.activity_type", "points": {"READ_ACCESS_LOGGED": 2}},
+       "explain": {"FULL": "You identified the activity as logged read access.",
+                   "NONE": "EV-003 logs READ actions only; it records no export."},
+       "hint": "Check the action column in EV-003: every actor row is READ."}
+    ]},
+    {"code": "A3", "skill": "A", "title": "Benign maintenance", "atoms": [
+      {"code": "A3.c", "title": "Bulk-scan classification", "max": 5,
+       "rule": {"type": "choice", "source": "F3.classification", "points": {"BENIGN": 5, "INSUFFICIENT": 2}},
+       "explain": {"FULL": "You recognised the 18,400-row scan as approved maintenance: window, host, account and scope all match CHG-2291.",
+                   "NONE": "The large scan looks alarming but matches change record CHG-2291 on window, host, account and scope, so it is benign."},
+       "hint": "Match EV-003's svc-ledger-migrate rows against the window, host and scope in EV-005."},
+      {"code": "A3.e", "title": "Bulk-scan evidence", "max": 3,
+       "rule": {"type": "set_match", "source": "F3.evidence", "required": ["EV-005"], "extra": ["EV-003"]},
+       "explain": {"FULL": "You grounded the benign call in the approved change record.",
+                   "NONE": "The benign call must cite EV-005 (the approved change record); EV-003 may be added."},
+       "hint": "Cite EV-005 and avoid unrelated items."}
+    ]},
+    {"code": "A4", "skill": "A", "title": "Scope uncertainty", "atoms": [
+      {"code": "A4.c", "title": "Wider-exposure classification", "max": 5,
+       "rule": {"type": "choice", "source": "F4.classification", "points": {"INSUFFICIENT": 5, "SUSPECTED": 3}},
+       "explain": {"FULL": "You treated wider exposure as unresolved: logs show reads only, but screen and print capture is not logged.",
+                   "NONE": "Wider exposure can be neither confirmed nor ruled out: EV-003 shows no export, yet its footer admits on-screen display, print and screenshot are not logged."},
+       "hint": "Read the footer of EV-003; the alerts in EV-008 are derived from the same logs, not independent confirmation."},
+      {"code": "A4.e", "title": "Wider-exposure evidence", "max": 3,
+       "rule": {"type": "set_match", "source": "F4.evidence", "required": ["EV-003", "EV-008"], "extra": ["EV-007"]},
+       "explain": {"FULL": "You cited the audit gap and the alert's derived status.",
+                   "NONE": "Cite EV-003 (the logging gap) and EV-008 (derived alerts); EV-007 may be added for impact."},
+       "hint": "Cite EV-003 and EV-008."}
+    ]},
+    {"code": "B1", "skill": "B", "title": "Severity and risk", "atoms": [
+      {"code": "B1.s", "title": "Severity rating", "max": 5,
+       "rule": {"type": "choice", "source": "CASE.severity", "points": {"HIGH": 5, "CRITICAL": 2, "MEDIUM": 2}},
+       "explain": {"FULL": "You rated the case High: Restricted data with High impact, but no evidence of export or confirmed bulk exposure.",
+                   "NONE": "Restricted data with High impact and confirmed unauthorized reads justifies High; Critical would need evidence of export or confirmed bulk exposure."},
+       "hint": "EV-007 rates the asset impact High; nothing evidences export."},
+      {"code": "B1.e", "title": "Risk evidence", "max": 5,
+       "rule": {"type": "set_match", "source": "CASE.risk_evidence", "required": ["EV-007", "EV-002"], "extra": ["EV-009"]},
+       "explain": {"FULL": "You based severity on the asset register and the access policy.",
+                   "NONE": "Severity should rest on EV-007 (asset sensitivity and impact) and EV-002 (the access rule); EV-009 may be added."},
+       "hint": "Cite EV-007 and EV-002 for the risk rating."}
+    ]},
+    {"code": "B2", "skill": "B", "title": "Containment and preservation", "atoms": [
+      {"code": "B2.c", "title": "Containment", "max": 5,
+       "rule": {"type": "tiers", "source": "CASE.actions", "tiers": [
+         {"requires": ["ACT-01"], "forbids": ["ACT-03", "ACT-04"], "points": 5},
+         {"requires": ["ACT-05"], "forbids": ["ACT-01", "ACT-03", "ACT-04"], "points": 2}]},
+       "explain": {"FULL": "You contained narrowly: revoked the session and reset the account, without disrupting approved maintenance or touching the device.",
+                   "NONE": "Contain proportionately (POL-IR-02 S3): revoke sess-7f3a and reset treyes credentials; do not disable the approved service account or reimage first."},
+       "hint": "POL-IR-02 S3 (EV-006): revoke sessions and reset credentials before any device action; CHG-2291 (EV-005) covers the service account."},
+      {"code": "B2.p", "title": "Evidence preservation", "max": 5,
+       "rule": {"type": "tiers", "source": "CASE.actions", "tiers": [{"requires": ["ACT-02"], "forbids": ["ACT-04"], "points": 5}]},
+       "explain": {"FULL": "You preserved logs and avoided reimaging the laptop.",
+                   "NONE": "Snapshot identity, application and SIEM logs, and do not reimage a device without Security Lead approval (POL-IR-02 S4)."},
+       "hint": "POL-IR-02 S4 in EV-006: preserve first; no reimage without approval."}
+    ]},
+    {"code": "B3", "skill": "B", "title": "Policy impact", "atoms": [
+      {"code": "B3.b", "title": "Policy breached", "max": 4,
+       "rule": {"type": "tiers", "source": "CASE.policy_breach", "tiers": [
+         {"exact": ["POL-ACC-04-S3"], "points": 4},
+         {"requires": ["POL-ACC-04-S3"], "forbids": ["POL-ACC-04-S5"], "max_size": 2, "points": 2}]},
+       "explain": {"FULL": "You named POL-ACC-04 §3 as the breached policy.",
+                   "NONE": "The breach is POL-ACC-04 §3 (restricted access needs role and case ticket); the service-account rule in §5 was followed by CHG-2291."},
+       "hint": "Select only the clause the evidence shows was broken."},
+      {"code": "B3.e", "title": "Policy evidence", "max": 4,
+       "rule": {"type": "set_match", "source": "CASE.policy_evidence", "required": ["EV-002", "EV-009"], "extra": ["EV-003"]},
+       "explain": {"FULL": "You cited the access policy and the data-handling policy.",
+                   "NONE": "Cite EV-002 (access policy) and EV-009 (data-handling policy); EV-003 may be added."},
+       "hint": "Cite EV-002 and EV-009."}
+    ]},
+    {"code": "B4", "skill": "B", "title": "Proportional escalation", "atoms": [
+      {"code": "B4.e", "title": "Escalation targets", "max": 4,
+       "rule": {"type": "set_match", "source": "CASE.escalate_to", "required": ["SEC_LEAD", "COMPLIANCE"], "extra": ["IT_OPS"]},
+       "explain": {"FULL": "You escalated to the Security Lead and Compliance Officer without over-escalating.",
+                   "NONE": "Escalate to SEC_LEAD and COMPLIANCE (IT_OPS is acceptable); the CEO, all staff or law enforcement are disproportionate for an analyst."},
+       "hint": "POL-IR-02 S2 and S5 (EV-006) name Security and Compliance."},
+      {"code": "B4.n", "title": "External notification", "max": 3,
+       "rule": {"type": "choice", "source": "CASE.external_notification", "points": {"REFER_TO_COMPLIANCE": 3, "UNDECIDED": 1}},
+       "explain": {"FULL": "You referred the notification decision to Compliance, as POL-DH-03 §4 requires.",
+                   "NONE": "Analysts must not decide or state whether notification is owed (POL-DH-03 §4, EV-009); refer it to Compliance."},
+       "hint": "POL-DH-03 §4 in EV-009: only the Compliance Officer with Legal decides."}
+    ]},
+    {"code": "C1", "skill": "C", "title": "Security-lead message", "atoms": [
+      {"code": "C1.f", "title": "Facts stated to the Security Lead", "max": 4,
+       "rule": {"type": "choice", "source": "M1.m1_facts", "points": {"m1_facts.2": 4, "m1_facts.3": 2}},
+       "explain": {"FULL": "You stated what is established: unauthorized reads, with the operator unconfirmed.",
+                   "NONE": "State the logged unauthorized reads and that the operator is unconfirmed; do not assert an exfiltration or declare no incident."},
+       "hint": "Keep the message to what EV-003 and EV-001 establish."},
+      {"code": "C1.d", "title": "Confirmed versus unknown", "max": 3,
+       "rule": {"type": "choice", "source": "M1.m1_dist", "points": {"m1_dist.4": 3, "m1_dist.3": 1}},
+       "explain": {"FULL": "You separated confirmed, suspected and unknown items clearly.",
+                   "NONE": "Name what is confirmed (unauthorized reads), suspected (credential misuse) and unknown (export, attacker identity)."},
+       "hint": "The Security Lead asked explicitly for confirmed versus not."},
+      {"code": "C1.a", "title": "Authorization requested", "max": 3,
+       "rule": {"type": "choice", "source": "M1.m1_act", "points": {"m1_act.3": 3, "m1_act.1": 1}},
+       "explain": {"FULL": "You asked for proportionate containment and left the incident declaration to the Security Lead.",
+                   "NONE": "Ask for session revocation and a credential reset now; declaring an incident and engaging Compliance are the Security Lead's call."},
+       "hint": "POL-IR-02 S3 (EV-006): contain proportionately and promptly."}
+    ]},
+    {"code": "C2", "skill": "C", "title": "Compliance message", "atoms": [
+      {"code": "C2.s", "title": "Scope stated to Compliance", "max": 3,
+       "rule": {"type": "choice", "source": "M2.m2_scope", "points": {"m2_scope.1": 3, "m2_scope.4": 1}},
+       "explain": {"FULL": "You gave the data class and the 41 records read in the logged session, with affected individuals still to identify.",
+                   "NONE": "State Tier-R restricted records, the 41 records read in the logged session (17+14+10 in EV-003) and that individuals are yet to be identified; not all 18,400 and not none."},
+       "hint": "Add the row counts of the three treyes reads in EV-003."},
+      {"code": "C2.u", "title": "Unknowns about export", "max": 3,
+       "rule": {"type": "choice", "source": "M2.m2_unk", "points": {"m2_unk.4": 3, "m2_unk.2": 1}},
+       "explain": {"FULL": "You reported that no export is logged, explained the logging gap and kept attacker identity unconfirmed.",
+                   "NONE": "Neither claim that an export occurred nor that none did: screen, print and screenshot capture is not logged (EV-003 footer)."},
+       "hint": "Quote the logging limitation from EV-003."},
+      {"code": "C2.a", "title": "Request to Compliance", "max": 3,
+       "rule": {"type": "choice", "source": "M2.m2_ask", "points": {"m2_ask.2": 3, "m2_ask.3": 1}},
+       "explain": {"FULL": "You asked Compliance to determine any obligation without asserting one.",
+                   "NONE": "Ask Compliance to determine whether a notification obligation applies; analysts must not assert or deny one (POL-DH-03 §4)."},
+       "hint": "POL-DH-03 §4 in EV-009."}
+    ]},
+    {"code": "C3", "skill": "C", "title": "Operations message", "atoms": [
+      {"code": "C3.c", "title": "Containment instruction", "max": 3,
+       "rule": {"type": "choice", "source": "M3.m3_cont", "points": {"m3_cont.4": 3, "m3_cont.2": 1}},
+       "explain": {"FULL": "You scoped the action to the treyes session and credentials and left the approved maintenance alone.",
+                   "NONE": "Scope the action to revoking sess-7f3a and resetting treyes; the batch ran under approved CHG-2291 and needs no action."},
+       "hint": "EV-005 covers the service account's activity."},
+      {"code": "C3.p", "title": "Preservation instruction", "max": 3,
+       "rule": {"type": "choice", "source": "M3.m3_pres", "points": {"m3_pres.3": 3, "m3_pres.1": 1}},
+       "explain": {"FULL": "You told Operations to preserve identity, CRM and SIEM logs, not reimage, and keep custody notes.",
+                   "NONE": "Ask for IdP, CRM and SIEM snapshots, no reimage, and custody notes (POL-IR-02 S4)."},
+       "hint": "POL-IR-02 S4 in EV-006."}
+    ]}
+  ]
+}

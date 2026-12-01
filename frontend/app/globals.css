@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-fg); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; min-height: 100dvh; font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-focus-dark); }
+  button, [role="tab"], a { touch-action: manipulation; }
+  dialog::backdrop { background: rgb(28 28 40 / 0.55); }
+  /* anchor targets must not hide under the sticky bars (WCAG 2.2 focus not obscured) */
+  :target, [tabindex="-1"] { scroll-margin-top: 80px; }
+}
+@layer utilities {
+  .heading-serif { font-family: var(--font-serif); letter-spacing: -0.005em; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  .pad-bar { padding-bottom: env(safe-area-inset-bottom); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .anim-in { animation: slide-in 180ms ease-out; }
+  @keyframes slide-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .anim-sheet { animation: sheet-in 200ms ease-out; }
+  @keyframes sheet-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

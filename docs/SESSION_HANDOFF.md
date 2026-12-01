@@ -1,15 +1,18 @@
 # SESSION_HANDOFF.md
 
-**Date:** 2026-12-01 · **Phase 01 (Research, Specification & Design):** executed, documentation only. **Next authorized action:** Phase 02 (Engineering Foundation & Backend) on owner go-ahead; stop at its boundary.
+**Date:** 2026-12-01 · **Phase 03 (Complete Frontend & Assessment Experience):** executed, see report in the session. **Next:** Phase 04 (QA and refinement) on owner go-ahead; stop at its boundary. Phase 01 stays PARTIAL (official skills, employer relationship, authenticated Vivoki screens unverified).
 
-**Repo state:** `D:\Fun\VeyrSec` is **not a Git repository** (no `.git`); nothing staged/committed. No application code, no dependency installs, no AWS contact, no accounts created. Scratch verification script lives only in the session scratchpad (not in repo).
+**Repo state:** branch `main`, remote `origin` (GitHub). Phases 02 and 03 are **uncommitted** (no stage/commit/push by the agent). Suggested commit: `feat: deliver candidate frontend and scenario 1.0.1`.
 
-**Verified:** PDF read fully (3 pages): employer requirements in PRD.md. Vivoki = Vivoki Inc., AI-readiness platform with Workplace Simulations incl. a Cybersecurity & Digital Ethics suite (3 role tracks, 15 scenarios, existing “Unusual Account Activity”). IWIL Ignite is a real non-profit; Vivoki links IWIL's social accounts; **parent/child relationship is candidate-provided, not publicly verified**. NIST SP 800-61r3 (Apr 2025) and SP 800-53 r5.2.0 confirmed. Registry versions and licences checked (RESEARCH.md §5). Rubric totals (100/53/0/24/96) hand-calculated and re-checked by a second implementation; design-token contrast computed (warning colour corrected).
+**Built and verified:**
+- Backend: 90 pytest tests pass (`cd backend; .\.venv\Scripts\python -m pytest -p no:warnings`). Scenario **1.0.1** (new option wording; ids, rubric 1.0.0 and fixtures 100/53/0/24/96 unchanged) is current; 1.0.0 is frozen under `scenarios/glass-ledger/releases/1.0.0/` and still seeded.
+- Frontend: Next 16 + Tailwind 4 + Geist + Lucide. Typecheck, lint (0 warnings), production build and `npm ci` are clean (no overrides, no invalid peers). Playwright against real FastAPI + `next start`: 11/11 pass (`cd frontend; npm run build; $env:PW_CHANNEL='chrome'; npx playwright test`), including axe (WCAG 2.2 AA tags) on every workspace at 1280/1024/768/390.
+- How it works: WALKTHROUGH.md sections 9-12. Frontend design/state: Architecture.md section 12, Design.md section 9.
 
-**Decisions (YELLOW, reported):** SQLite default over PostgreSQL; TypeScript 6.0.x not 7.0.2; Next 16 / Node 24 LTS / Python 3.13; npm + pinned requirements.txt; cookie-capability ownership; system serif headings. **Provisional (RED if changed):** skills 40/35/25 names, no official source found; Editorial Security Desk visual direction (needs owner sign-off).
+**Decisions to know (YELLOW, reported):** state store is `useSyncExternalStore`, not useReducer (stale-reply handling); below 1024px the rail is a bottom tab bar; Playwright uses installed Chrome via `PW_CHANNEL=chrome` because Playwright's own Chromium download was not run; scenario versions live side by side via `SCENARIO_VERSIONS` in `backend/app/scenarios/loader.py`.
 
-**Not done / limits:** in-simulation Vivoki screens and official skills not observable without login; screenshots not captured (browser pane hidden); Wiz/Linear/etc. not inspected; old repositories not audited; Codex/Cursor configs not inspected; NIST texts not read in full.
+**Open for owner:** (1) employer PDF: removal from the Git index is staged (`D`) and `docs/*.pdf` is ignored, but it still exists in commit `d9a9c2f`, which equals `origin/main`, so it is on the GitHub remote. History was NOT rewritten; decide whether to purge it. (2) Q1-Q6 in RESEARCH.md remain open. (3) Deployment needs `VEYRSEC_ALLOWED_ORIGINS` for the public origin when the Next rewrite is the proxy (Architecture.md section 12).
 
-**Open owner questions:** Q1 skills · Q2 deadline · Q3 AWS access/capacity/TLS · Q4 repo visibility/PDF publication · Q5 candidate name field · Q6 parent/child wording. None blocks Phase 02.
+**Not verified:** Docker images, PostgreSQL, HTTPS cookie behaviour on a real host, multi-worker behaviour, Firefox/Safari, 200% zoom, real touch devices, screen-reader walkthrough (axe is automated only), external visual references (Phase 03 research was text-only; see RESEARCH.md section 8).
 
-**Doc map:** ASSESSMENT.md (scenario/rubric/tests) · Architecture.md (schema/API/security) · Design.md (tokens/layout) · RESEARCH.md (sources) · PRD.md (traceability).
+**Doc map:** ASSESSMENT.md (scenario/rubric/fixtures/cue fix) · Architecture.md · Design.md · WALKTHROUGH.md · RESEARCH.md · PRD.md.

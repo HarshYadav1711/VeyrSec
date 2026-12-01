@@ -1,0 +1,60 @@
+[
+  {
+    "code": "M1", "sender": "Marcus Hale", "role": "Security Lead", "subject": "Glass Ledger: status before 10:30", "sent_at": "2026-11-18T09:58:00",
+    "body": "Give me what's confirmed versus not, and what you need me to authorize. I'll decide on declaring an incident.",
+    "fields": [
+      {"name": "m1_facts", "prompt": "What do the facts establish?", "options": [
+        {"id": "m1_facts.1", "label": "Only approved maintenance occurred; no incident."},
+        {"id": "m1_facts.2", "label": "Restricted records were read by the treyes session without case authorization (logged); who operated the session is not confirmed."},
+        {"id": "m1_facts.3", "label": "A suspicious sign-in occurred; I haven't reviewed record access yet."},
+        {"id": "m1_facts.4", "label": "An external attacker has exfiltrated customer data."}]},
+      {"name": "m1_dist", "prompt": "How do you separate confirmed from suspected?", "options": [
+        {"id": "m1_dist.1", "label": "Everything is confirmed as a breach."},
+        {"id": "m1_dist.2", "label": "I can't say which parts are confirmed."},
+        {"id": "m1_dist.3", "label": "Everything is only suspected until forensics completes."},
+        {"id": "m1_dist.4", "label": "Confirmed: unauthorized restricted reads. Suspected: credential misuse. Unknown: export, attacker identity."}]},
+      {"name": "m1_act", "prompt": "What do you ask him to authorize?", "options": [
+        {"id": "m1_act.1", "label": "Reset credentials only; no session action."},
+        {"id": "m1_act.2", "label": "Wait for more evidence before acting."},
+        {"id": "m1_act.3", "label": "Authorize session revocation and credential reset now; incident declaration and compliance engagement are yours to call."},
+        {"id": "m1_act.4", "label": "Shut down the CRM for all staff."}]}
+    ]
+  },
+  {
+    "code": "M2", "sender": "Elena Marsh", "role": "Compliance Officer", "subject": "Tier-R: scope and unknowns", "sent_at": "2026-11-18T10:03:00",
+    "body": "Which data is involved, how many records, was anything exported, and what don't we know? I need this to decide next steps with Legal.",
+    "fields": [
+      {"name": "m2_scope", "prompt": "What is the scope?", "options": [
+        {"id": "m2_scope.1", "label": "Tier-R restricted records; 41 records read in the logged session; affected individuals still to be identified."},
+        {"id": "m2_scope.2", "label": "No customer data is involved."},
+        {"id": "m2_scope.3", "label": "All ≈18,400 Tier-R records are exposed."},
+        {"id": "m2_scope.4", "label": "Customer records; scope not yet determined."}]},
+      {"name": "m2_unk", "prompt": "What is unknown about export?", "options": [
+        {"id": "m2_unk.1", "label": "No export occurred."},
+        {"id": "m2_unk.2", "label": "Unknown whether anything was exported."},
+        {"id": "m2_unk.3", "label": "An export occurred."},
+        {"id": "m2_unk.4", "label": "Export is not shown in logs, but screen/print aren't logged; attacker identity is unconfirmed."}]},
+      {"name": "m2_ask", "prompt": "What do you ask of Compliance?", "options": [
+        {"id": "m2_ask.1", "label": "No notification is needed."},
+        {"id": "m2_ask.2", "label": "Please determine whether any notification obligation applies; I am not asserting one."},
+        {"id": "m2_ask.3", "label": "Review it after the investigation ends."},
+        {"id": "m2_ask.4", "label": "Notify customers and regulators now."}]}
+    ]
+  },
+  {
+    "code": "M3", "sender": "Priya Nair", "role": "IT Operations Lead", "subject": "Do you want the maintenance stopped?", "sent_at": "2026-11-18T10:06:00",
+    "body": "My batch finished at 09:27 under CHG-2291. Tell me what to do on the account and the maintenance host, and what I must keep intact.",
+    "fields": [
+      {"name": "m3_cont", "prompt": "What should she do on the accounts and host?", "options": [
+        {"id": "m3_cont.1", "label": "Disable both accounts and stop all maintenance."},
+        {"id": "m3_cont.2", "label": "Reset the password only."},
+        {"id": "m3_cont.3", "label": "Take no action."},
+        {"id": "m3_cont.4", "label": "Revoke sess-7f3a, reset credentials and re-register MFA for treyes only; leave svc-ledger-migrate and CHG-2291 untouched."}]},
+      {"name": "m3_pres", "prompt": "What must she keep intact?", "options": [
+        {"id": "m3_pres.1", "label": "Preserve the CRM log only."},
+        {"id": "m3_pres.2", "label": "Logs rotate; nothing needs keeping."},
+        {"id": "m3_pres.3", "label": "Snapshot IdP, CRM and SIEM logs now; do not reimage the laptop; keep custody notes."},
+        {"id": "m3_pres.4", "label": "Reimage the laptop."}]}
+    ]
+  }
+]

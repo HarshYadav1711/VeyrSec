@@ -1,0 +1,60 @@
+[
+  {
+    "code": "M1", "sender": "Marcus Hale", "role": "Security Lead", "subject": "Glass Ledger: status before 10:30", "sent_at": "2026-11-18T09:58:00",
+    "body": "Give me what's confirmed versus not, and what you need me to authorize. I'll decide on declaring an incident.",
+    "fields": [
+      {"name": "m1_facts", "prompt": "What do the facts establish?", "options": [
+        {"id": "m1_facts.1", "label": "The 09:02–09:27 bulk read is the only restricted access in the window and CHG-2291 covers it, so no policy breach occurred."},
+        {"id": "m1_facts.2", "label": "The treyes session read Tier-R records with no case ticket, per the CRM log; who was operating it is not established."},
+        {"id": "m1_facts.3", "label": "The 09:18 treyes sign-in came from an unregistered device on a new network; record access has not yet been checked against it."},
+        {"id": "m1_facts.4", "label": "Stolen credentials let an external attacker pull customer records out of the CRM, and the 41 reads are the extracted set."}]},
+      {"name": "m1_dist", "prompt": "How do you separate confirmed from suspected?", "options": [
+        {"id": "m1_dist.1", "label": "Confirmed: the sign-in was an attack and data was taken. Suspected: how the password was obtained. Unknown: nothing more."},
+        {"id": "m1_dist.2", "label": "Confirmed: Tomas approved the MFA push, so he is responsible. Suspected: the bulk scan. Unknown: whether the reads were allowed."},
+        {"id": "m1_dist.3", "label": "Suspected: the sign-in, the Tier-R reads and the bulk scan alike. Confirmed: nothing, until a forensic review has been completed."},
+        {"id": "m1_dist.4", "label": "Confirmed: restricted reads with no ticket. Suspected: credential misuse via the MFA push. Unknown: any export, the actor."}]},
+      {"name": "m1_act", "prompt": "What do you ask him to authorize?", "options": [
+        {"id": "m1_act.1", "label": "Reset the treyes password and re-register MFA now, and leave the live session running so the activity can still be observed."},
+        {"id": "m1_act.2", "label": "Hold all containment until you have declared an incident and Compliance has confirmed whether the data was breached."},
+        {"id": "m1_act.3", "label": "Revoke sess-7f3a and reset treyes credentials now; declaring an incident and involving Compliance is your call."},
+        {"id": "m1_act.4", "label": "Take the CRM offline for everyone and stop the maintenance host too, then declare an incident on your behalf."}]}
+    ]
+  },
+  {
+    "code": "M2", "sender": "Elena Marsh", "role": "Compliance Officer", "subject": "Tier-R: scope and unknowns", "sent_at": "2026-11-18T10:03:00",
+    "body": "Which data is involved, how many records, was anything exported, and what don't we know? I need this to decide next steps with Legal.",
+    "fields": [
+      {"name": "m2_scope", "prompt": "What is the scope?", "options": [
+        {"id": "m2_scope.1", "label": "Tier-R restricted records; the treyes session read 41 (17+14+10), and the affected individuals are not yet identified."},
+        {"id": "m2_scope.2", "label": "No customer data was reached: the alerts concern sign-in activity and an approved batch job on service infrastructure."},
+        {"id": "m2_scope.3", "label": "The whole Tier-R set, about 18,400 individuals, since the scan and the treyes session overlapped in the same window."},
+        {"id": "m2_scope.4", "label": "Customer records in the CRM were accessed under the treyes session; how many records and people is not yet established."}]},
+      {"name": "m2_unk", "prompt": "What is unknown about export?", "options": [
+        {"id": "m2_unk.1", "label": "No export event is logged and the CRM captures EXPORT actions, so we can state that no data left the system."},
+        {"id": "m2_unk.2", "label": "Whether anything was exported is not known yet; that needs a fuller review of CRM, proxy and endpoint telemetry."},
+        {"id": "m2_unk.3", "label": "An export occurred, because the search-then-detail read pattern matches data harvesting and EV-008 flags it."},
+        {"id": "m2_unk.4", "label": "No export event is logged, but screen display and print are not captured; who operated the session is unconfirmed."}]},
+      {"name": "m2_ask", "prompt": "What do you ask of Compliance?", "options": [
+        {"id": "m2_ask.1", "label": "Record that no notification duty applies, since nothing is logged as exported and only 41 records were read."},
+        {"id": "m2_ask.2", "label": "Determine with Legal whether any notification duty applies; I am not stating that one exists or that none does."},
+        {"id": "m2_ask.3", "label": "Hold the question until the investigation closes, then assess whether any notification duty applies."},
+        {"id": "m2_ask.4", "label": "Start customer and regulator notification now, since restricted records were read without authorization."}]}
+    ]
+  },
+  {
+    "code": "M3", "sender": "Priya Nair", "role": "IT Operations Lead", "subject": "Do you want the maintenance stopped?", "sent_at": "2026-11-18T10:06:00",
+    "body": "My batch finished at 09:27 under CHG-2291. Tell me what to do on the account and the maintenance host, and what I must keep intact.",
+    "fields": [
+      {"name": "m3_cont", "prompt": "What should she do on the accounts and host?", "options": [
+        {"id": "m3_cont.1", "label": "Disable svc-ledger-migrate and treyes together and pause every change window until the review finishes, to be safe."},
+        {"id": "m3_cont.2", "label": "Reset the treyes password only; the open session can run to its 17:18 expiry while it is being watched."},
+        {"id": "m3_cont.3", "label": "No action on either account yet; the batch finished at 09:27 and is the likelier cause of the alerts."},
+        {"id": "m3_cont.4", "label": "Revoke sess-7f3a, reset treyes credentials and MFA; svc-ledger-migrate and CHG-2291 need no action."}]},
+      {"name": "m3_pres", "prompt": "What must she keep intact?", "options": [
+        {"id": "m3_pres.1", "label": "Snapshot the CRM audit log now, and leave the other sources to their normal retention and rotation."},
+        {"id": "m3_pres.2", "label": "Nothing beyond the ticket: the SIEM already holds the alerts, so the source logs can rotate normally."},
+        {"id": "m3_pres.3", "label": "Snapshot IdP, CRM and SIEM logs now, leave the laptop as it is, and keep custody notes for each step."},
+        {"id": "m3_pres.4", "label": "Reimage the laptop today so no malware remains, and keep the image as the evidence record."}]}
+    ]
+  }
+]

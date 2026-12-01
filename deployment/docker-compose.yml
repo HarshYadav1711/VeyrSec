@@ -1,0 +1,17 @@
+# Local/baseline stack: web (Next) proxies same-origin /api to api (FastAPI). Nginx + TLS arrive in Phase 05.
+services:
+  api:
+    build: { context: .., dockerfile: backend/Dockerfile }
+    environment:
+      VEYRSEC_COOKIE_SECURE: ${VEYRSEC_COOKIE_SECURE:-}
+      VEYRSEC_ALLOWED_ORIGINS: ${VEYRSEC_ALLOWED_ORIGINS:-["http://localhost:3000"]}
+    volumes: [ "veyrsec-data:/data" ]
+    restart: unless-stopped
+    expose: [ "8000" ]
+  web:
+    build: { context: ../frontend, args: { API_INTERNAL_URL: "http://api:8000" } }
+    depends_on: { api: { condition: service_healthy } }
+    ports: [ "127.0.0.1:3000:3000" ]
+    restart: unless-stopped
+volumes:
+  veyrsec-data:

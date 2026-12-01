@@ -1,0 +1,42 @@
+[
+  {
+    "code": "EV-001", "type": "log", "title": "Identity-provider authentication log (extract)", "source": "IdP export 10:01", "occurred_at": "2026-11-18T10:01:00", "format": "preformatted",
+    "content": "time_utc  user                event          result        src_ip           device              note\n09:02:11  svc-ledger-migrate   token_issue    ok            10.20.4.15       ops-batch-02        service identity, no MFA\n09:10:05  pnair                sign_in        success       198.51.100.130   LAP-PN-0107         mfa=push_approved\n09:14:08  treyes               sign_in        fail          203.0.113.77     unregistered(9c1e)  bad_password\n09:14:41  treyes               sign_in        fail          203.0.113.77     unregistered(9c1e)  bad_password\n09:15:20  treyes               sign_in        fail          203.0.113.77     unregistered(9c1e)  bad_password\n09:17:52  treyes               password_ok    ok            203.0.113.77     unregistered(9c1e)  mfa_push_sent->PHN-TR-77\n09:18:00  treyes               mfa_push       approved      PHN-TR-77        phone               user tapped Approve\n09:18:02  treyes               sign_in        success       203.0.113.77     unregistered(9c1e)  session=sess-7f3a\n09:41:15  treyes               session_seen   active        203.0.113.77     unregistered(9c1e)  sess-7f3a expires 17:18\nprev day  treyes               sign_in        success       198.51.100.24    LAP-TR-0412         baseline (2026-11-17 16:52)"
+  },
+  {
+    "code": "EV-002", "type": "policy", "title": "Access Control Policy POL-ACC-04 v3.2 (excerpt)", "source": "Policy library", "occurred_at": null, "format": "text",
+    "content": "§3 Restricted (Tier-R) customer records may be accessed only by role CS-L2 or above and with an open case ticket ID recorded in each query. Access without a ticket ID is unauthorized regardless of credentials.\n§4 Unusual access is reviewed by Security within one business day.\n§5 Service accounts may perform bulk access only under an approved change record naming window, host and scope.\n§6 Shared identities are prohibited."
+  },
+  {
+    "code": "EV-003", "type": "log", "title": "CRM data-access log, Tier-R view (extract)", "source": "CRM audit export", "occurred_at": null, "format": "preformatted",
+    "content": "time_utc   actor                action                 rows   case_ticket   src_ip        session/host\n09:02:30   svc-ledger-migrate   READ batch_scan        18400  CHG-2291      10.20.4.15    ops-batch-02\n09:23:10   treyes               READ tierR_search      17     NONE          203.0.113.77  sess-7f3a\n09:23:41   treyes               READ record_detail     14     NONE          203.0.113.77  sess-7f3a\n09:24:02   treyes               READ record_detail     10     NONE          203.0.113.77  sess-7f3a\n09:27:48   svc-ledger-migrate   READ batch_scan(end)   —      CHG-2291      10.20.4.15    ops-batch-02\n\nLogged actions: READ, EXPORT_API, EXPORT_CSV, UPDATE. Not logged: on-screen display, browser print, screenshot.\nNo EXPORT or UPDATE events for any actor in the window."
+  },
+  {
+    "code": "EV-004", "type": "message", "title": "Employee statement: Tomas Reyes to Helpdesk, 09:52", "source": "Helpdesk ticket", "occurred_at": "2026-11-18T09:52:00", "format": "text",
+    "content": "“I got an approval prompt on my phone around 9:17 while on the train. I tapped Approve thinking it was the VPN re-auth from yesterday, then wasn't sure. I haven't opened my laptop, I start at 10:00. I don't recognise a 9:18 sign-in.”"
+  },
+  {
+    "code": "EV-005", "type": "record", "title": "Change record CHG-2291 (approved)", "source": "Change management", "occurred_at": null, "format": "text",
+    "content": "Quarterly index rebuild and consistency check, ledger_prod customer tables.\nExecutor: svc-ledger-migrate on ops-batch-02 (10.20.4.15).\nWindow: 2026-11-18 09:00–09:30.\nScope: read-only batch scan of Tier-R (18,400 rows), no export.\nApproved: P. Nair. Reviewed: M. Hale.\nNext run: next quarter.\n(No reference to any human account.)"
+  },
+  {
+    "code": "EV-006", "type": "procedure", "title": "Incident Response Procedure POL-IR-02 v2.0 (excerpt)", "source": "Policy library", "occurred_at": null, "format": "text",
+    "content": "S1 Record and triage.\nS2 Report to Security Lead within 1 hour.\nS3 Contain proportionately: revoke sessions/reset credentials before any device action.\nS4 Preserve evidence: snapshot identity, application and SIEM logs; no device reimage without Security Lead approval; keep custody notes.\nS5 Compliance determines whether any external notification obligation exists; analysts do not communicate externally.\nS6 Document decisions."
+  },
+  {
+    "code": "EV-007", "type": "record", "title": "Asset register entry A-CRM-TIER-R", "source": "Asset register", "occurred_at": null, "format": "text",
+    "content": "Tier-R customer records.\nClassification: Restricted. About 18,400 individuals.\nContents: name, address, account reference, partial payment-instrument reference (synthetic).\nImpact rating: High.\nOwner: E. Marsh. Custodian: IT Operations."
+  },
+  {
+    "code": "EV-008", "type": "alert", "title": "SIEM alerts (generated)", "source": "SIEM", "occurred_at": "2026-11-18T09:19:12", "format": "text",
+    "content": "ALR-5521 09:19:12 AUTH-ANOM-07 “Success from new ASN after repeated failures” (Medium).\nALR-5530 09:24:20 DAL-RESTRICT-03 “Tier-R reads without case ticket” (High).\nRule-generated, not yet analyst-reviewed; both reference sess-7f3a.\nDerived from the telemetry in EV-001 and EV-003, not independent confirmation."
+  },
+  {
+    "code": "EV-009", "type": "policy", "title": "Data Handling Policy POL-DH-03 v2.1 (excerpt)", "source": "Policy library", "occurred_at": null, "format": "text",
+    "content": "§2 Suspected exposure is documented in the incident record within 4 hours.\n§3 Disclosure inside the company is limited to need-to-know.\n§4 Decisions on external notification are made only by the Compliance Officer with Legal; analysts must not state that an obligation does or does not exist.\n§5 Classification follows the asset register."
+  },
+  {
+    "code": "EV-010", "type": "document", "title": "Security Awareness Newsletter, November", "source": "Internal communications", "occurred_at": null, "format": "text",
+    "content": "Five quick tips for spotting phishing emails: check the sender address, hover over links before clicking, be wary of urgent requests, never share your password, and report anything odd to the Helpdesk. Thank you for keeping Larkspur Ledger safe."
+  }
+]

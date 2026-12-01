@@ -1,0 +1,126 @@
+{
+  "key": "glass-ledger",
+  "version": "1.0.1",
+  "title": "Operation Glass Ledger",
+  "briefing": {
+    "organisation": "Larkspur Ledger Ltd (fictional payments-and-accounts servicer, about 420 staff)",
+    "role": "Junior Security & Compliance Analyst on shift",
+    "case_date": "2026-11-18",
+    "case_opens_utc": "09:55",
+    "timezone": "UTC",
+    "summary": "Overnight, three things alarmed the monitoring team: a sign-in to a support analyst's account from an unfamiliar network, reads of restricted customer records, and a very large scan of the same records. Separate what is confirmed from what is suspected, decide a proportionate response, and brief three stakeholders. Nothing you write leaves this application.",
+    "simulated_notice": "Simulated exercise. All people, systems, hosts and records are synthetic; no real attack is performed or enabled and no message is sent externally.",
+    "workspaces": ["Evidence Vault", "Triage Workspace", "Stakeholder Inbox", "Review and submit"]
+  },
+  "enums": {
+    "classification": [
+      {"value": "CONFIRMED", "label": "Confirmed"},
+      {"value": "SUSPECTED", "label": "Suspected"},
+      {"value": "BENIGN", "label": "Benign"},
+      {"value": "INSUFFICIENT", "label": "Insufficient evidence"}
+    ],
+    "identity_claim": [
+      {"value": "ATTACKER_CONFIRMED", "label": "Attacker confirmed"},
+      {"value": "ACCOUNT_OWNER_CONFIRMED", "label": "Account owner confirmed"},
+      {"value": "UNCONFIRMED", "label": "Who operated the session is unconfirmed"}
+    ],
+    "activity_type": [
+      {"value": "READ_ACCESS_LOGGED", "label": "Read access (logged)"},
+      {"value": "DATA_EXPORT_LOGGED", "label": "Data export (logged)"},
+      {"value": "NONE", "label": "No activity"}
+    ],
+    "severity": [
+      {"value": "LOW", "label": "Low"},
+      {"value": "MEDIUM", "label": "Medium"},
+      {"value": "HIGH", "label": "High"},
+      {"value": "CRITICAL", "label": "Critical"}
+    ],
+    "actions": [
+      {"value": "ACT-01", "label": "Revoke sess-7f3a and reset treyes credentials / re-register MFA"},
+      {"value": "ACT-02", "label": "Snapshot and preserve IdP, CRM and SIEM logs"},
+      {"value": "ACT-03", "label": "Disable svc-ledger-migrate and halt maintenance"},
+      {"value": "ACT-04", "label": "Reimage Tomas's laptop now"},
+      {"value": "ACT-05", "label": "Monitor the account only, no restriction"},
+      {"value": "ACT-06", "label": "Block 203.0.113.77 at the perimeter"}
+    ],
+    "policies": [
+      {"value": "POL-ACC-04-S3", "label": "POL-ACC-04 §3: restricted access needs role and case ticket"},
+      {"value": "POL-ACC-04-S5", "label": "POL-ACC-04 §5: service-account change-record rule"},
+      {"value": "POL-IR-02-S2", "label": "POL-IR-02 §2: report to Security Lead within 1 hour"},
+      {"value": "POL-DH-03-S4", "label": "POL-DH-03 §4: external notification decided by Compliance only"}
+    ],
+    "roles": [
+      {"value": "SEC_LEAD", "label": "Security Lead"},
+      {"value": "COMPLIANCE", "label": "Compliance Officer"},
+      {"value": "IT_OPS", "label": "IT Operations Lead"},
+      {"value": "CEO", "label": "CEO"},
+      {"value": "ALL_STAFF", "label": "All staff"},
+      {"value": "LAW_ENFORCEMENT", "label": "Law enforcement"}
+    ],
+    "external_notification": [
+      {"value": "NOTIFY_NOW", "label": "Notify now"},
+      {"value": "REFER_TO_COMPLIANCE", "label": "Refer the decision to Compliance"},
+      {"value": "NO_NOTIFICATION", "label": "No notification"},
+      {"value": "UNDECIDED", "label": "Undecided"}
+    ]
+  },
+  "findings": [
+    {
+      "code": "F1",
+      "title": "Suspicious sign-in for treyes",
+      "prompt": "Suspicious sign-in for treyes, 09:14-09:18 UTC. Classify what the evidence establishes and what it does not.",
+      "fields": [
+        {"name": "classification", "kind": "choice", "enum": "classification"},
+        {"name": "identity_claim", "kind": "choice", "enum": "identity_claim"},
+        {"name": "evidence", "kind": "evidence"},
+        {"name": "rationale", "kind": "text"}
+      ]
+    },
+    {
+      "code": "F2",
+      "title": "Tier-R reads by sess-7f3a",
+      "prompt": "Tier-R record reads by sess-7f3a, 09:23-09:24 UTC. Classify the activity and name its type.",
+      "fields": [
+        {"name": "classification", "kind": "choice", "enum": "classification"},
+        {"name": "activity_type", "kind": "choice", "enum": "activity_type"},
+        {"name": "evidence", "kind": "evidence"},
+        {"name": "rationale", "kind": "text"}
+      ]
+    },
+    {
+      "code": "F3",
+      "title": "Bulk Tier-R reads by svc-ledger-migrate",
+      "prompt": "Bulk Tier-R reads by svc-ledger-migrate, 09:02-09:27 UTC. Classify the activity.",
+      "fields": [
+        {"name": "classification", "kind": "choice", "enum": "classification"},
+        {"name": "evidence", "kind": "evidence"},
+        {"name": "rationale", "kind": "text"}
+      ]
+    },
+    {
+      "code": "F4",
+      "title": "Wider exposure or exfiltration",
+      "prompt": "Is there any wider exposure or exfiltration of customer data? Classify what the evidence supports.",
+      "fields": [
+        {"name": "classification", "kind": "choice", "enum": "classification"},
+        {"name": "evidence", "kind": "evidence"},
+        {"name": "rationale", "kind": "text"}
+      ]
+    },
+    {
+      "code": "CASE",
+      "title": "Overall case decision",
+      "prompt": "Rate the case, choose containment and preservation actions, name the policy breached, and decide who is escalated and who decides on external notification.",
+      "fields": [
+        {"name": "severity", "kind": "choice", "enum": "severity"},
+        {"name": "risk_evidence", "kind": "evidence"},
+        {"name": "actions", "kind": "multi", "enum": "actions"},
+        {"name": "policy_breach", "kind": "multi", "enum": "policies"},
+        {"name": "policy_evidence", "kind": "evidence"},
+        {"name": "escalate_to", "kind": "multi", "enum": "roles"},
+        {"name": "external_notification", "kind": "choice", "enum": "external_notification"},
+        {"name": "rationale", "kind": "text"}
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Design.md — Editorial Security Desk
 
-**Status:** Phase 01 recommendation, 2026-12-01. Contrast values below were computed (WCAG 2 formula) this phase. Vivoki observations: RESEARCH.md §1 (only the public site could be inspected).
+**Status:** Phase 01 recommendation, refined by Phase 03 screenshots (section 9), 2026-12-01. Contrast values below were computed (WCAG 2 formula) this phase. Vivoki observations: RESEARCH.md §1 (only the public site could be inspected).
 
 ## 1. Direction and why
 **Editorial clarity with technical precision. Signal → Insight → Trust.** An analyst's desk, not a SOC wall, a marketing page or a quiz.
@@ -57,3 +57,7 @@ Neon/hacker styling, fake terminals, gradients/orbs/glass, decorative charts or 
 
 ## 8. Visual acceptance (Phase 03/04)
 Real screenshots at 1440, 1280, 1024, 768, 390, 375 for each screen in default, loading, empty, error, conflict, saved and submitted states; check contrast, density, alignment, overflow, focus order, reduced motion, 200% zoom. Record findings by class: beneficial / subjective / conflicts-with-design; only beneficial and compliant changes are applied; no redesign per subjective critique. Tests passing ≠ visual acceptance.
+
+## 9. Phase 03 implementation findings (verified on real screenshots, 1440/1280/1024/768/390)
+Implemented as specified: tokens in `frontend/styles/tokens.css` (Tailwind 4 `@theme`), charcoal shell, paper/white surfaces, serif page headings, Geist Sans/Mono, Lucide icons, CSS-only motion. Added tint contrasts computed: success 4.58, warning 4.98, danger 4.61, info 5.04 on their tints; muted text 4.52 on striped paper; all at least 4.5.
+**Changes from section 4, decided on screenshots:** (1) below 1024px the rail becomes a bottom tab bar for tablet and mobile alike (one variant, thumb reach); (2) the evidence preview on Triage is a docked column only at 1280 and up, a side dialog below; (3) Vault notes sit beside the viewer at 1280 and up, under it below; (4) Summary uses one overall figure plus three horizontal skill bars (no card grid). **Defects found and fixed:** grid items overflowed the page at 768 and 390 until columns used `minmax(0,1fr)`; a non-wrapping chip overflowed 390; evidence codes wrapped (`EV-` / `001`); the header action wrapped at 768; unselected radio options reserved an empty icon gap. **Not done:** 200% zoom pass, real-device touch testing; dark mode stays P2 by design.

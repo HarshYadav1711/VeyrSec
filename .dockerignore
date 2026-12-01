@@ -1,0 +1,6 @@
+.git
+docs
+frontend/node_modules
+frontend/.next
+backend/.venv
+backend/data

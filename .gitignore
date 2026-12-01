@@ -1,0 +1,24 @@
+# secrets and local config
+.env
+.env.*
+!.env.example
+deployment/.env
+# databases and caches
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+# build artifacts
+.next/
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+# local tooling / scratch
+.claude/settings.local.json
+
+# employer-provided material (kept locally, never committed)
+docs/*.pdf

@@ -1,0 +1,33 @@
+/* Editorial Security Desk tokens (Design.md §2). Contrast ratios verified by script, see docs/Design.md. */
+@theme {
+  --color-ink: #1c1c28;
+  --color-ink-raised: #242433;
+  --color-ink-soft: #2b2b3c;
+  --color-on-dark: #f4f4f1;
+  --color-on-dark-muted: #aaaab7;
+  --color-accent: #1ec1cb;
+  --color-accent-strong: #0b7c85;
+  --color-paper: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-fg: #242833;
+  --color-fg-muted: #64707d;
+  --color-line: #d8d8d1;
+  --color-control: #7c828c;
+  --color-success: #237a57;
+  --color-warning: #8f5a0e;
+  --color-danger: #b83d48;
+  --color-info: #2a62b8;
+  --color-success-tint: #e6f2ec;
+  --color-warning-tint: #f8eddb;
+  --color-danger-tint: #f9e6e8;
+  --color-info-tint: #e6edf8;
+  --color-focus: #1f4fd8;
+  --color-focus-dark: #5ed8e0;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --radius-control: 4px;
+  --radius-panel: 8px;
+  --radius-dialog: 12px;
+  --shadow-overlay: 0 12px 32px rgb(28 28 40 / 0.28);
+}
