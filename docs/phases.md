@@ -28,7 +28,10 @@ Executed 2026-12-01, PARTIAL: hardening, CSP, logging, UI fixes, full responsive
 ## Execution priorities
 P0 mandatory assignment and presentation. P1 original evidence, strong UI/UX, integrity, persistence and accessibility. P2 optional enhancements only after P0/P1 and explicit benefit. Research/presentation notes, architecture decisions and handoffs updated incrementally; do not delay all verification until Phase 04. Early authorized deployment prerequisites may be checked when permission is given, not by scanning IPs. Do not invent a deadline; extension end is unknown.
 
-## Phase 05 outcome (2026-12-02): PARTIAL
+## Phase 05 final verification (2026-12-02): PASS (with documented limitations)
+Live at https://veyrsec.onrender.com on Render free + Neon PostgreSQL. 13 Playwright tests against the live URL pass (100/53/24, conflict, autosave failure, isolation, immutability, CSP, responsive + axe at 1280-390); header, cookie, CSRF, origin, docs-disabled and answer-key checks pass; rate limit not bypassable by spoofed headers; data persisted across a real free-tier spin-down. Not verified: Neon dashboard, Render logs, real Safari/screen reader/200% zoom. Details: WALKTHROUGH section 16. Earlier record follows.
+
+## Phase 05 earlier outcome (2026-12-02): PARTIAL
 Done: Docker build/run, production rehearsal behind Nginx, Firefox + WebKit, Vivoki presentation, docs. The employer then authorized Render/Vercel instead of AWS: PostgreSQL compatibility implemented and verified on PostgreSQL 17 (106 tests); single-container Render image and `render.yaml` built and run at free-tier limits. **Pending:** Neon project, Render service, live verification (dashboards not reachable from this session; repo changes must be pushed). Details: WALKTHROUGH sections 14-15.
 
 ## Final checklist
@@ -39,7 +42,7 @@ Done: Docker build/run, production rehearsal behind Nginx, Firefox + WebKit, Viv
 - [ ] Actual desktop/tablet/mobile visuals, keyboard, focus, contrast and reduced motion checked.
 - [ ] Stable dependency set; build/lint/type and relevant automated checks pass.
 - [ ] Complete GitHub repository, reproducible README, schema and scoring docs.
-- [ ] Authorized AWS deployment externally verified; persistence and limitations documented.
+- [x] Authorized deployment (Render + Neon, replacing AWS) externally verified; persistence and limitations documented.
 - [ ] Vivoki presentation uses verified company claims and distinguishes proposed applications.
 - [ ] Candidate understands implementation and alternatives; final handoff accurate.
 

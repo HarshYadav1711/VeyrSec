@@ -13,5 +13,5 @@ services:
     envVars:
       - { key: VEYRSEC_ENVIRONMENT, value: production }
       - { key: VEYRSEC_COOKIE_SECURE, value: "true" }
-      - { key: VEYRSEC_CLIENT_IP_HEADER, value: cf-connecting-ip }   # set by Render's edge; verified in docs/WALKTHROUGH.md section 15
+      - { key: VEYRSEC_CLIENT_IP_HEADER, value: cf-connecting-ip }   # set by Render's edge; spoofing checked live, docs/WALKTHROUGH.md section 16
       - { key: VEYRSEC_DATABASE_URL, sync: false }
