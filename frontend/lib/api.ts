@@ -13,12 +13,13 @@ export class ApiFailure extends Error {
   }
 }
 
-export async function api<T>(method: "GET" | "POST" | "PUT", path: string, body?: unknown): Promise<T> {
+export async function api<T>(method: "GET" | "POST" | "PUT", path: string, body?: unknown, keepalive = false): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
       method,
       cache: "no-store",
+      keepalive, // lets a request started while the page is closing finish (bodies are capped at 64 KB server-side)
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });

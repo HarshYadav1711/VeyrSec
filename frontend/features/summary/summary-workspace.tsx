@@ -101,7 +101,7 @@ export function SummaryWorkspace({ attemptId }: { attemptId: string }) {
           {result.feedback.disclosures.map((d) => <li key={d}>{d}</li>)}
           <li>The score was calculated once on the server from your saved answers with fixed rules. No AI model was involved.</li>
         </ul>
-        <p className="mt-3 break-all font-mono text-xs text-fg-muted">{result.rubric} · engine {result.engine_version} · snapshot sha256 {result.snapshot_sha256.slice(0, 16)}…</p>
+        <p className="mt-3 break-all font-mono text-xs text-fg">{result.rubric} · engine {result.engine_version} · snapshot sha256 {result.snapshot_sha256.slice(0, 16)}…</p>
       </section>
       <p className="mt-6 text-sm"><Link href="/" className="text-accent-strong underline">Back to briefing</Link></p>
     </main>

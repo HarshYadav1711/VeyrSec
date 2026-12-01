@@ -10,7 +10,8 @@ from sqlalchemy import select
 
 from app.core.config import Settings
 from app.core.errors import ApiError
-from app.core.security import COOKIE_NAME, new_token
+from app.core.observability import client_ip
+from app.core.security import COOKIE_NAME, hash_token, new_token
 from app.db.models import EvidenceItem, Finding
 from app.db.session import Database
 from app.scenarios.loader import check_seed
@@ -47,35 +48,42 @@ def csrf_guard(request: Request) -> None:
     ctype = request.headers.get("content-type", "")
     if request.headers.get("content-length", "0") != "0" and not ctype.startswith("application/json"):
         raise ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Content-Type must be application/json.")
+    cfg = settings_of(request)
+    cookie = request.cookies.get(COOKIE_NAME)
+    key = "w:" + (hash_token(cookie) if cookie else client_ip(request, cfg.client_ip_header))
+    request.app.state.limiter.check(key, cfg.write_requests_per_minute, 60)
 
 
 Guard = Depends(csrf_guard)
 
 
 class AttemptRateLimiter:
-    """Per-process sliding window on attempt creation. Not shared between workers; Nginx limit_req is the real edge
-    control (Architecture §6). Documented shortcut: upgrade to a shared store if workers > 1 matter for abuse."""
+    """Per-process sliding window (attempt creation per client address per hour; writes per ownership cookie per
+    minute). Not shared between workers: the deployment is single-worker by design and Nginx limit_req is the edge
+    control (Architecture §6). Shortcut: upgrade to a shared store only if more than one worker is ever run."""
 
     def __init__(self) -> None:
         self._hits: dict[str, deque[float]] = defaultdict(deque)
         self._lock = threading.Lock()
 
-    def check(self, key: str, limit: int) -> None:
+    def check(self, key: str, limit: int, window: int = 3600) -> None:
         now = time.monotonic()
         with self._lock:
+            if len(self._hits) > 20_000:  # bound memory: drop keys whose newest hit is older than the longest window
+                self._hits = defaultdict(deque, {k: v for k, v in self._hits.items() if v and now - v[-1] <= 3600})
             hits = self._hits[key]
-            while hits and now - hits[0] > 3600:
+            while hits and now - hits[0] > window:
                 hits.popleft()
             if len(hits) >= limit:
-                raise ApiError(429, "RATE_LIMITED", "Too many attempts started from this address. Try again later.")
+                raise ApiError(429, "RATE_LIMITED", "Too many requests. Try again shortly.")
             hits.append(now)
 
 
 def _set_cookie(request: Request, response: Response, token: str) -> None:
     cfg = settings_of(request)
-    secure = cfg.cookie_secure
+    secure = cfg.cookie_secure  # X-Forwarded-Proto is client-controlled (and Next appends to it): never trusted here
     if secure is None:
-        secure = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+        secure = request.url.scheme == "https"
     response.set_cookie(COOKIE_NAME, token, max_age=cfg.cookie_max_age_seconds, httponly=True, samesite="lax",
                         secure=secure, path="/api")
 
@@ -123,8 +131,8 @@ def start_attempt(request: Request, response: Response, token: Token = None) -> 
             if latest is not None and latest.status == "IN_PROGRESS":
                 response.status_code = 200
                 return svc.attempt_state(s, latest)
-    request.app.state.limiter.check(request.client.host if request.client else "unknown",
-                                    settings_of(request).attempts_per_ip_per_hour)
+    cfg = settings_of(request)
+    request.app.state.limiter.check("a:" + client_ip(request, cfg.client_ip_header), cfg.attempts_per_ip_per_hour)
     token = new_token()
     with db.write() as s:
         attempt = svc.create_attempt(s, token)

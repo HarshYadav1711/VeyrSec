@@ -28,7 +28,7 @@ function LogTable({ content, title }: { content: string; title: string }) {
   return (
     <div>
       {p.before && <p className="mb-2 whitespace-pre-wrap text-sm">{p.before}</p>}
-      <div role="region" aria-label={`${title}, scrollable table`} tabIndex={0} className="overflow-x-auto rounded-control border border-line">
+      <div role="region" aria-label={`${title}, scrollable table`} tabIndex={0} className="scroll-shadow overflow-x-auto rounded-control border border-line">
         <table className="w-full min-w-max border-collapse font-mono text-[12.5px] leading-[1.45]">
           <thead><tr>{p.head.map((h) => <th key={h} scope="col" className="border-b border-line bg-paper px-3 py-2 text-left font-semibold text-fg-muted">{h}</th>)}</tr></thead>
           <tbody>{p.rows.map((r, ri) => <tr key={ri} className="border-b border-line/70 last:border-0 odd:bg-white even:bg-paper/60">{r.map((c, ci) => <td key={ci} className="whitespace-nowrap px-3 py-1.5">{c}</td>)}</tr>)}</tbody>

@@ -183,7 +183,7 @@ export class AttemptStore {
   private onSaveError(k: string, e: unknown) {
     const base = { inflight: false };
     if (!(e instanceof ApiFailure)) return this.patchSlot(k, { ...base, status: "error", message: "Unexpected error. Retry." });
-    if (e.network) return this.patchSlot(k, { ...base, status: "error", message: "Not saved: the server could not be reached. Your edits are kept on this page." });
+    if (e.network) return this.patchSlot(k, { ...base, status: "error", message: "Not saved: the server could not be reached. Your edits stay on this page only until you reload or close it." });
     if (e.status === 409 && e.code === "STALE_REVISION") {
       const cur = e.extra.current as DecisionRec | ResponseRec | NoteRec | null | undefined;
       const v = !cur ? null : "payload" in cur ? cur.payload : "choices" in cur ? this.responseValue(cur) : cur.text;
@@ -194,7 +194,7 @@ export class AttemptStore {
       const a = this.s.attempt; if (a) this.set({ attempt: { ...a, status: "SUBMITTED" } });
       void this.loadResult(); return;
     }
-    if (e.status === 401 || e.status === 404) { this.patchSlot(k, { ...base, status: "error", message: "Session expired. Edits are kept here." }); return this.fail(e); }
+    if (e.status === 401 || e.status === 404) { this.patchSlot(k, { ...base, status: "error", message: "Session expired. Edits stay on this page only until you reload or close it." }); return this.fail(e); }
     if (e.status === 422 || e.status === 413) return this.patchSlot(k, { ...base, status: "invalid", message: e.message });
     this.patchSlot(k, { ...base, status: "error", message: `Not saved (${e.status}). Retry.` });
   }
@@ -257,13 +257,26 @@ export class AttemptStore {
     }
   }
 
+  /** Best-effort on pagehide: send edits that are still waiting for their debounce timer (or a retry). Not a guarantee:
+   *  the browser may drop the request, so beforeunload also warns while anything is unsent. */
+  private flushOnExit() {
+    if (this.s.attempt?.status === "SUBMITTED") return;
+    for (const [k, slot] of Object.entries(this.s.slots)) {
+      if (slot.inflight || !["dirty", "error", "invalid"].includes(slot.status)) continue;
+      const req = this.buildBody(slot);
+      if (req !== "incomplete") void api("PUT", req.path, req.body, true).catch(() => undefined);
+      clearTimeout(this.timers.get(k)); this.timers.delete(k);
+    }
+  }
+
   // ---- lifecycle ----------------------------------------------------------------------------------------------
   attachWindow(): () => void {
     const on = () => { this.set({ online: true }); for (const [k, s] of Object.entries(this.s.slots)) if (s.status === "error") void this.flush(k); };
     const off = () => this.set({ online: false });
     const unload = (ev: BeforeUnloadEvent) => { if (this.unsavedSlots().some((x) => x.status !== "incomplete") || this.busy()) ev.preventDefault(); };
-    window.addEventListener("online", on); window.addEventListener("offline", off); window.addEventListener("beforeunload", unload);
-    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); window.removeEventListener("beforeunload", unload); };
+    const exit = () => this.flushOnExit();
+    window.addEventListener("online", on); window.addEventListener("offline", off); window.addEventListener("beforeunload", unload); window.addEventListener("pagehide", exit);
+    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); window.removeEventListener("beforeunload", unload); window.removeEventListener("pagehide", exit); };
   }
 }
 

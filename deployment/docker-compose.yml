@@ -5,6 +5,8 @@ services:
     environment:
       VEYRSEC_COOKIE_SECURE: ${VEYRSEC_COOKIE_SECURE:-}
       VEYRSEC_ALLOWED_ORIGINS: ${VEYRSEC_ALLOWED_ORIGINS:-["http://localhost:3000"]}
+      VEYRSEC_ENVIRONMENT: ${VEYRSEC_ENVIRONMENT:-development}   # production refuses to start without COOKIE_SECURE=true and https origins
+      VEYRSEC_CLIENT_IP_HEADER: ${VEYRSEC_CLIENT_IP_HEADER:-}    # set to x-real-ip only behind a proxy that overwrites it
     volumes: [ "veyrsec-data:/data" ]
     restart: unless-stopped
     expose: [ "8000" ]
@@ -12,6 +14,11 @@ services:
     build: { context: ../frontend, args: { API_INTERNAL_URL: "http://api:8000" } }
     depends_on: { api: { condition: service_healthy } }
     ports: [ "127.0.0.1:3000:3000" ]
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/" ]
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
     restart: unless-stopped
 volumes:
   veyrsec-data:

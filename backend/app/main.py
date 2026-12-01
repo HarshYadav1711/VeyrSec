@@ -10,6 +10,7 @@ from fastapi import FastAPI, Request, Response
 from app.api.routes import AttemptRateLimiter, router
 from app.core.config import Settings, get_settings
 from app.core.errors import error_body, install_error_handlers
+from app.core.observability import configure_logging, request_log
 from app.db.session import Database
 from app.scenarios.loader import seed
 
@@ -82,7 +83,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         db.dispose()
 
-    app = FastAPI(title="VeyrSec API", version="0.1.0", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
+    configure_logging()
+    dev = settings.environment == "development"  # Swagger UI loads scripts from a CDN: development only
+    app = FastAPI(title="VeyrSec API", version="0.1.0", lifespan=lifespan, docs_url="/api/docs" if dev else None,
+                  redoc_url=None, openapi_url="/api/openapi.json" if dev else None)
     app.state.settings = settings
     app.state.limiter = AttemptRateLimiter()
     install_error_handlers(app)
@@ -93,7 +97,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
+        if request.url.path != "/api/docs":  # JSON only: nothing served here should render or be framed
+            response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
         return response
+
+    app.middleware("http")(request_log)  # registered after api_headers = outermost: times and correlates error responses too
 
     app.add_middleware(BodyLimit, max_bytes=settings.max_body_bytes)
     return app

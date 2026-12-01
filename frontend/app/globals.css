@@ -26,3 +26,12 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Scroll shadows (CSS only): a wide table that scrolls inside its own region shows a soft edge where more columns hide. */
+.scroll-shadow {
+  background:
+    linear-gradient(to right, #fff 30%, transparent) left / 24px 100% no-repeat local,
+    linear-gradient(to left, #fff 30%, transparent) right / 24px 100% no-repeat local,
+    linear-gradient(to right, rgb(28 28 40 / 0.18), transparent) left / 10px 100% no-repeat scroll,
+    linear-gradient(to left, rgb(28 28 40 / 0.18), transparent) right / 10px 100% no-repeat scroll;
+}

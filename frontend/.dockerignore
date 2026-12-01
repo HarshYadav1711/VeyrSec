@@ -1,2 +1,8 @@
 node_modules
 .next
+.env
+.env.*
+shots
+test-results
+e2e
+*.tsbuildinfo

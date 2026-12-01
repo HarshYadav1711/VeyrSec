@@ -1,18 +1,13 @@
 # SESSION_HANDOFF.md
 
-**Date:** 2026-12-01 · **Phase 03 (Complete Frontend & Assessment Experience):** executed, see report in the session. **Next:** Phase 04 (QA and refinement) on owner go-ahead; stop at its boundary. Phase 01 stays PARTIAL (official skills, employer relationship, authenticated Vivoki screens unverified).
+**Date:** 2026-12-01 · **Phase 05 (AWS deployment and submission):** executed, **PARTIAL**. AWS deployment BLOCKED on authorized access. **Next:** close Phase 05 once access is confirmed, then Phase 06.
 
-**Repo state:** branch `main`, remote `origin` (GitHub). Phases 02 and 03 are **uncommitted** (no stage/commit/push by the agent). Suggested commit: `feat: deliver candidate frontend and scenario 1.0.1`.
+**Repo:** branch `main` = `origin/main` at `6f4bd37`; Phase 04 and 05 changes are **uncommitted** (nothing staged or committed). Suggested commit: `feat: verify containers, add Nginx config, Vivoki presentation and submission docs`.
 
-**Built and verified:**
-- Backend: 90 pytest tests pass (`cd backend; .\.venv\Scripts\python -m pytest -p no:warnings`). Scenario **1.0.1** (new option wording; ids, rubric 1.0.0 and fixtures 100/53/0/24/96 unchanged) is current; 1.0.0 is frozen under `scenarios/glass-ledger/releases/1.0.0/` and still seeded.
-- Frontend: Next 16 + Tailwind 4 + Geist + Lucide. Typecheck, lint (0 warnings), production build and `npm ci` are clean (no overrides, no invalid peers). Playwright against real FastAPI + `next start`: 11/11 pass (`cd frontend; npm run build; $env:PW_CHANNEL='chrome'; npx playwright test`), including axe (WCAG 2.2 AA tags) on every workspace at 1280/1024/768/390.
-- How it works: WALKTHROUGH.md sections 9-12. Frontend design/state: Architecture.md section 12, Design.md section 9.
+**Verified (Phase 05):** pytest 99; typecheck, lint, build clean; Chrome Playwright 15; Firefox + WebKit 26 (journey, scenarios, hardening); Docker build/run/restart persistence; production rehearsal behind Nginx with TLS (headers, Secure cookie, origin check, spoof-resistant rate limit, docs off). Details: WALKTHROUGH.md section 14. Scoring fixtures 100/53/0/24/96, rubric 1.0.0, scenarios 1.0.0 and 1.0.1 unchanged.
+**Defect fixed:** web image lacked runtime `API_INTERNAL_URL` (briefing showed “not reachable” in Docker). Test tweak: CSP test ignores two benign Firefox/WebKit abort messages.
+**Deliverables:** README, Architecture (schema, deployment), ASSESSMENT (scoring), `presentation/Vivoki-Introduction.pptx` and `.pdf`, `deployment/nginx/veyrsec.conf.example`, `docs/SUBMISSION.md` (draft, not sent).
 
-**Decisions to know (YELLOW, reported):** state store is `useSyncExternalStore`, not useReducer (stale-reply handling); below 1024px the rail is a bottom tab bar; Playwright uses installed Chrome via `PW_CHANNEL=chrome` because Playwright's own Chromium download was not run; scenario versions live side by side via `SCENARIO_VERSIONS` in `backend/app/scenarios/loader.py`.
-
-**Open for owner:** (1) employer PDF: removal from the Git index is staged (`D`) and `docs/*.pdf` is ignored, but it still exists in commit `d9a9c2f`, which equals `origin/main`, so it is on the GitHub remote. History was NOT rewritten; decide whether to purge it. (2) Q1-Q6 in RESEARCH.md remain open. (3) Deployment needs `VEYRSEC_ALLOWED_ORIGINS` for the public origin when the Next rewrite is the proxy (Architecture.md section 12).
-
-**Not verified:** Docker images, PostgreSQL, HTTPS cookie behaviour on a real host, multi-worker behaviour, Firefox/Safari, 200% zoom, real touch devices, screen-reader walkthrough (axe is automated only), external visual references (Phase 03 research was text-only; see RESEARCH.md section 8).
-
-**Doc map:** ASSESSMENT.md (scenario/rubric/fixtures/cue fix) · Architecture.md · Design.md · WALKTHROUGH.md · RESEARCH.md · PRD.md.
+**Blocked / owner actions:** (1) AWS: provide and authorize SSH access (a key `id_HarshYadavFloneo` exists locally but its authorization and the user name are unconfirmed, so it was not used), host facts, DNS name and certificate, permission to add one Nginx file. Then follow README “Deploy”, verify the real URL (HTTPS, cookies, six screens, 100 and partial runs, restart persistence, screenshots), and fill the URL into README and SUBMISSION.md. (2) Employer PDF still exists in commit `d9a9c2f` on `origin/main`: keep the repo private; decide on a history purge. (3) Confirm the three skills (RESEARCH Q1) and the parent/child wording (Q6).
+**Not verified:** real AWS, real 200% zoom, screen reader, real devices, Safari, multi-worker, PostgreSQL.
+**Accepted limitations:** recognition-based choices; written prose stored but unscored; skills provisional; `style-src 'unsafe-inline'`; per-process rate limiter.

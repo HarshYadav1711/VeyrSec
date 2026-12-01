@@ -15,4 +15,6 @@ VOLUME /data
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s CMD python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health/ready', timeout=2)"
 # Single worker: the SQLite write lock and the in-process rate limiter assume one process (Architecture D5).
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
+# Forwarded headers are not trusted by uvicorn (client-controlled); the app reads one configured header, see VEYRSEC_CLIENT_IP_HEADER.
+# Access logs are off: the app writes its own privacy-conscious request log (route template, status, duration, request id).
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers", "--no-access-log"]

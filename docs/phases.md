@@ -22,8 +22,14 @@ Executed 2026-12-01: backend (FastAPI, SQLAlchemy 2.1, Alembic, SQLite WAL), det
 ## Phase 03 outcome
 Executed 2026-12-01: scenario 1.0.1, design system, briefing, Vault, Triage, Inbox, Review, Summary on the real API, Playwright and axe verification. See SESSION_HANDOFF.md and WALKTHROUGH.md sections 9-12.
 
+## Phase 04 outcome
+Executed 2026-12-01, PARTIAL: hardening, CSP, logging, UI fixes, full responsive/axe/perf verification. Docker and Firefox/WebKit not run. See SESSION_HANDOFF.md and WALKTHROUGH.md section 13.
+
 ## Execution priorities
 P0 mandatory assignment and presentation. P1 original evidence, strong UI/UX, integrity, persistence and accessibility. P2 optional enhancements only after P0/P1 and explicit benefit. Research/presentation notes, architecture decisions and handoffs updated incrementally; do not delay all verification until Phase 04. Early authorized deployment prerequisites may be checked when permission is given, not by scanning IPs. Do not invent a deadline; extension end is unknown.
+
+## Phase 05 outcome (2026-12-01): PARTIAL
+Done: Docker build and run verified, production rehearsal behind Nginx with TLS, Firefox and WebKit journeys, Vivoki presentation (pptx + pdf), README and docs, submission summary. **Blocked:** AWS deployment and external production smoke (no confirmed access). Details: WALKTHROUGH.md section 14 and SESSION_HANDOFF.md. Next: Phase 05 close-out once access is confirmed, then Phase 06.
 
 ## Final checklist
 - [ ] Four required workspaces and one coherent case; three skills with criteria and scoring.

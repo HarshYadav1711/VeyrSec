@@ -16,7 +16,7 @@ export function VaultWorkspace({ attemptId }: { attemptId: string }) {
   const router = useRouter();
   const selected = useSearchParams().get("e");
   const [q, setQ] = useState("");
-  const xl = useMedia("(min-width: 1280px)"); // one NotesPanel in the DOM: beside the viewer on xl, below it otherwise
+  const xl = useMedia("(min-width: 1536px)"); // one NotesPanel in the DOM: beside the viewer from 1536px, below it otherwise (a log table needs ~800px)
   const listRef = useRef<HTMLUListElement>(null);
   const base = `/attempt/${attemptId}/vault`;
 
@@ -43,7 +43,7 @@ export function VaultWorkspace({ attemptId }: { attemptId: string }) {
   const cites = meta ? citationsFor(meta.code, scenario.findings, slots) : [];
 
   return (
-    <main id="main" className="grid grid-cols-[minmax(0,1fr)] lg:h-[calc(100dvh-52px)] lg:grid-cols-[19rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_18.5rem]">
+    <main id="main" className="grid grid-cols-[minmax(0,1fr)] lg:h-[calc(100dvh-52px)] lg:grid-cols-[19rem_minmax(0,1fr)] 2xl:grid-cols-[19rem_minmax(0,1fr)_18.5rem]">
       <section aria-labelledby="vault-h" className={`${selected ? "hidden lg:flex" : "flex"} min-h-0 flex-col border-line bg-surface lg:border-r`}>
         <div className="border-b border-line p-4">
           <h1 id="vault-h" className="heading-serif text-2xl">Evidence Vault</h1>

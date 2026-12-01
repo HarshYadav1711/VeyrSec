@@ -303,7 +303,8 @@ def test_cookie_is_httponly_samesite_hashed_and_secure_on_https(app, settings):
         dump = json.dumps([str(x) for x in s.execute(text("SELECT * FROM attempts")).all()])
     assert stored == hash_token(token) and token not in dump
     assert "secure" in TestClient(app, base_url="https://testserver").post("/api/attempts").headers["set-cookie"].lower()
-    assert "secure" in TestClient(app).post("/api/attempts", headers={"x-forwarded-proto": "https"}).headers["set-cookie"].lower()
+    # a client-supplied X-Forwarded-Proto must not decide the Secure flag
+    assert "secure" not in TestClient(app).post("/api/attempts", headers={"x-forwarded-proto": "https"}).headers["set-cookie"].lower()
 
 
 def test_cookie_secure_can_be_forced(tmp_path):
