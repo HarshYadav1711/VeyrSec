@@ -4,7 +4,7 @@ Investigate. Evaluate. Respond.
 
 An interactive Cybersecurity & Compliance skills assessment sandbox, proposed for Vivoki. A candidate investigates a fictional incident (“Operation Glass Ledger”) using an Evidence Vault, a Triage Workspace and a Stakeholder Inbox, reviews the work, submits once, and receives a deterministic, rule-based score across three skills with per-criterion feedback. All scenario data is synthetic; nothing is sent externally. VeyrSec is a candidate-built proposal, not an official Vivoki product.
 
-**Deployment status:** the employer authorized Render or Vercel instead of the AWS instance, so the target is **Render (free web service) + Neon (free PostgreSQL)**. It is **live and verified at https://veyrsec.onrender.com** (2026-12-02): 13 browser tests pass against it (100, 53 and 24 outcomes included), HTTPS/cookie/CSP/HSTS/CSRF checks pass, and data survives a free-tier spin-down (details: docs/WALKTHROUGH.md section 16). The first visit after 15 idle minutes takes roughly 30 s to wake (measured 28 s); see [Deploy](#deploy-render--neon-free-tier).
+**Deployment status:** the employer authorized Render or Vercel instead of the AWS instance, so the target is **Render (free web service) + Neon (free PostgreSQL)**. It is **live and verified at https://veyrsec.onrender.com** (2026-12-02): 13 browser tests pass against it (100, 53 and 24 outcomes included), HTTPS/cookie/CSP/HSTS/CSRF checks pass, and data survived a free-tier idle period (consistent with, but not proof of, Neon; see the owner checks in WALKTHROUGH 17.12; details: docs/WALKTHROUGH.md section 16). The first visit after 15 idle minutes takes roughly 30 s to wake (measured 28 s); see [Deploy](#deploy-render--neon-free-tier).
 
 ## Candidate workflow
 Briefing → Evidence Vault (open items, take notes, tag findings) → Triage (structured findings and response actions) → Inbox (stakeholder replies) → Review (what is unanswered) → Submit once → Results (score, feedback, rubric version). Work autosaves; a reload resumes the attempt; a submitted result is immutable.
@@ -54,7 +54,7 @@ Scoring is checked against independent fixtures (`scenarios/glass-ledger/fixture
 **Architecture:** one Render web service, one container ([deployment/render/Dockerfile](deployment/render/Dockerfile)): `supervise.py` starts FastAPI on `127.0.0.1:8000` (private) and Next.js on Render's `$PORT`; Next proxies `/api` to FastAPI, so the browser stays same-origin. Either process dying stops the container so Render restarts it; SIGTERM stops both cleanly. Blueprint: [render.yaml](render.yaml).
 
 **Manual steps (dashboards; no secrets go through chat or Git):**
-1. Commit and push the repository (it stays private). In Render, install the GitHub app for this repository only.
+1. Commit and push the repository (it is currently public; see docs/SUBMISSION.md before changing that). In Render, install the GitHub app for this repository only.
 2. Neon: new project `veyrsec`, PostgreSQL 17, region AWS US East 1 (N. Virginia). Copy the **direct** connection string (turn "Connection pooling" off): the app uses row locks and an advisory lock that a transaction pooler breaks.
 3. Render: New > Blueprint > this repository > paste the Neon string into `VEYRSEC_DATABASE_URL` > Apply. Free plan, region Virginia.
 4. First start runs the Alembic migration and seeds both scenario versions (idempotent). Health check: `/api/health` (no database access, so it does not wake Neon).
@@ -83,5 +83,6 @@ Important decisions: one worker (the rate limiter is per process); SQLite locall
 - Authority: [rules.md](docs/rules.md) · [PRD.md](docs/PRD.md) · [Architecture.md](docs/Architecture.md) (**database schema**, API, transactions, deployment) · [Design.md](docs/Design.md) · [phases.md](docs/phases.md)
 - [ASSESSMENT.md](docs/ASSESSMENT.md): **scoring logic**, skills, rubric weights, partial credit, versioning, examples · [WALKTHROUGH.md](docs/WALKTHROUGH.md) implementation tour and verification log · [RESEARCH.md](docs/RESEARCH.md) · [SESSION_HANDOFF.md](docs/SESSION_HANDOFF.md)
 - Presentation: [presentation/Vivoki-Introduction.pptx](presentation/Vivoki-Introduction.pptx) (editable, with speaker notes) and [PDF copy](presentation/Vivoki-Introduction.pdf)
+- Explaining the project: [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) (section 17), [docs/INTERVIEW_PREP.md](docs/INTERVIEW_PREP.md), [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 - Scenario data: `scenarios/glass-ledger/`. Submission summary: [docs/SUBMISSION.md](docs/SUBMISSION.md). Agent entrypoints: CLAUDE.md, AGENTS.md.
-- The employer PDF in `docs/` is employer material and is git-ignored; it still exists in earlier remote history. Keep the repository private until the owner decides.
+- The employer PDF in `docs/` is employer material and is git-ignored; it still exists in earlier remote history. The repository is currently **public** (verified 2026-12-02), so the PDF is retrievable from that commit; the owner must decide between making the repo private and rewriting history (options in docs/SUBMISSION.md). History was not rewritten.
