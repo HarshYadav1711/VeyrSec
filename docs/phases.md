@@ -1,0 +1,35 @@
+# phases.md — Six-phase controlled implementation plan
+
+**Status:** current streamlined roadmap, 2026-12-01. No artificial sub-phases.
+
+Each phase: Read context → Plan current phase → Implement authorized scope → Verify → Report → Stop. Complete independent work in the phase without unnecessary approval interruptions. Use targeted checks during development and consolidated regression at phase boundaries. No auto-commit/push. See rules.md for optimization.
+
+| Phase | Work and deliverables | Completion gate | Suggested commit |
+|---|---|---|---|
+| 01 Research, Specification & Design | Read all assignment pages; research Vivoki and interviewing IWIL Ignite; verify skills and workflow, inventory installed tools, original scenario/evidence/rubric, architecture and UI design. Record verified claims, assumptions and sources. Collect slide research. No application code or infrastructure access. | All requirements traced, rubric manually scoreable, coherent design and architecture, uncertainties disclosed, blocking decisions resolved or explicitly accepted. | `docs: establish VeyrSec assessment and engineering baseline` |
+| 02 Engineering Foundation & Backend | Scaffold required frameworks; stable dependencies; SQLAlchemy models, migrations, scenario seeds, validated APIs, attempt ownership, journaling, autosave, finalization, scoring, feedback, tests, deployment baseline. | Full API lifecycle with persistent state and correct results; security and transaction tests on chosen database. | `feat: implement persistent assessment backend and scoring` |
+| 03 Complete Frontend & Assessment Experience | Shared tokens, shell, briefing, Evidence Vault, Triage, Inbox, review, summary; integrate real APIs and all states; responsive, accessible UI. | Full browser lifecycle with actual persisted results, no dead controls or placeholders. | `feat: deliver interactive candidate assessment workspace` |
+| 04 Quality Assurance & Final Refinement | Focused independent audit, correctness and adversarial tests, ownership, scoring, conflicts, persistence, accessibility, visual critique, responsive checks, production build, performance and dependency review; fix verified defects. | No unresolved critical defects; actual tests and screenshot review recorded. | `fix: harden assessment integrity and refine candidate experience` |
+| 05 AWS Deployment & Submission | Authorized host inspection, deployment, persistent storage, proxy, health, external smoke, restart check; final README, schema/rubric docs, GitHub and professional Vivoki presentation. | Actual live workflow verified and every mandatory deliverable complete; no credentials exposed. | `docs: finalize deployment and submission evidence` |
+| 06 Technical Walkthrough & Final Acceptance | Walk actual files/functions, requests, DB transactions, scoring examples, trade-offs, UI rationale, security and deployment; final requirements audit and demo. | Candidate can independently explain system; all release claims verified and limitations stated. | `docs: finalize technical walkthrough and acceptance` |
+
+## Phase 01 outcome and Phase 02 inputs
+Phase 01 executed 2026-12-01 (documentation only). Phase 02 starts from: ASSESSMENT.md §3–§8 (evidence text, fields, rubric atoms, expected scores → seed files and test fixtures), Architecture.md §1–§8 (decisions, 11-table schema, API, verification list), PRD matrix X01–X07. Phase 02 first verifies actual dependency compatibility (SQLAlchemy 2.1 + Alembic, TypeScript 6 + typescript-eslint, ESLint + eslint-config-next) before pinning. Owner questions Q1–Q6 (RESEARCH.md §3) are non-blocking.
+
+## Execution priorities
+P0 mandatory assignment and presentation. P1 original evidence, strong UI/UX, integrity, persistence and accessibility. P2 optional enhancements only after P0/P1 and explicit benefit. Research/presentation notes, architecture decisions and handoffs updated incrementally; do not delay all verification until Phase 04. Early authorized deployment prerequisites may be checked when permission is given, not by scanning IPs. Do not invent a deadline; extension end is unknown.
+
+## Final checklist
+- [ ] Four required workspaces and one coherent case; three skills with criteria and scoring.
+- [ ] Actions, attempts and results persist; reload/resume and safe retries tested.
+- [ ] Final scoring is deterministic, explainable and derived from stored records.
+- [ ] Security, ownership, invalid inputs, duplicate submit and stale updates tested.
+- [ ] Actual desktop/tablet/mobile visuals, keyboard, focus, contrast and reduced motion checked.
+- [ ] Stable dependency set; build/lint/type and relevant automated checks pass.
+- [ ] Complete GitHub repository, reproducible README, schema and scoring docs.
+- [ ] Authorized AWS deployment externally verified; persistence and limitations documented.
+- [ ] Vivoki presentation uses verified company claims and distinguishes proposed applications.
+- [ ] Candidate understands implementation and alternatives; final handoff accurate.
+
+## Phase report
+`PHASE / STATUS (PASS, PARTIAL, BLOCKED) / implemented / actual verification / material decisions / files / deviations and blockers / next / suggested commit`. Record what was not tested. No fake PASS, unnecessary phases or repeated reports.
