@@ -28,8 +28,8 @@ Executed 2026-12-01, PARTIAL: hardening, CSP, logging, UI fixes, full responsive
 ## Execution priorities
 P0 mandatory assignment and presentation. P1 original evidence, strong UI/UX, integrity, persistence and accessibility. P2 optional enhancements only after P0/P1 and explicit benefit. Research/presentation notes, architecture decisions and handoffs updated incrementally; do not delay all verification until Phase 04. Early authorized deployment prerequisites may be checked when permission is given, not by scanning IPs. Do not invent a deadline; extension end is unknown.
 
-## Phase 05 outcome (2026-12-01): PARTIAL
-Done: Docker build and run verified, production rehearsal behind Nginx with TLS, Firefox and WebKit journeys, Vivoki presentation (pptx + pdf), README and docs, submission summary. **Blocked:** AWS deployment and external production smoke (no confirmed access). Details: WALKTHROUGH.md section 14 and SESSION_HANDOFF.md. Next: Phase 05 close-out once access is confirmed, then Phase 06.
+## Phase 05 outcome (2026-12-02): PARTIAL
+Done: Docker build/run, production rehearsal behind Nginx, Firefox + WebKit, Vivoki presentation, docs. The employer then authorized Render/Vercel instead of AWS: PostgreSQL compatibility implemented and verified on PostgreSQL 17 (106 tests); single-container Render image and `render.yaml` built and run at free-tier limits. **Pending:** Neon project, Render service, live verification (dashboards not reachable from this session; repo changes must be pushed). Details: WALKTHROUGH sections 14-15.
 
 ## Final checklist
 - [ ] Four required workspaces and one coherent case; three skills with criteria and scoring.

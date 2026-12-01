@@ -77,8 +77,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if settings.database_url.startswith("sqlite:///"):
             Path(settings.database_url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
         db = Database(settings.database_url, settings.sqlite_busy_timeout_ms)
-        run_migrations(db)
-        seed(db, settings.scenarios_dir)  # idempotent; refuses to start if published content was edited
+        with db.startup_lock():
+            run_migrations(db)
+            seed(db, settings.scenarios_dir)  # idempotent; refuses to start if published content was edited
         app.state.db = db
         yield
         db.dispose()

@@ -4,13 +4,13 @@ Investigate. Evaluate. Respond.
 
 An interactive Cybersecurity & Compliance skills assessment sandbox, proposed for Vivoki. A candidate investigates a fictional incident (“Operation Glass Ledger”) using an Evidence Vault, a Triage Workspace and a Stakeholder Inbox, reviews the work, submits once, and receives a deterministic, rule-based score across three skills with per-criterion feedback. All scenario data is synthetic; nothing is sent externally. VeyrSec is a candidate-built proposal, not an official Vivoki product.
 
-**Deployment status:** not yet deployed. The AWS deployment is **BLOCKED on authorized access** (see [Deploy](#deploy-to-the-employer-aws-instance)). Verified deployment URL: _none yet_. The full stack has been built and exercised in Docker locally, including a production-mode rehearsal behind Nginx with TLS.
+**Deployment status:** the employer authorized Render or Vercel instead of the AWS instance, so the target is **Render (free web service) + Neon (free PostgreSQL)**. The configuration and the single-container image are built and rehearsed locally; the public deployment is **pending the dashboard steps and a Git push** (see [Deploy](#deploy-render--neon-free-tier)). Verified public URL: _none yet_.
 
 ## Candidate workflow
 Briefing → Evidence Vault (open items, take notes, tag findings) → Triage (structured findings and response actions) → Inbox (stakeholder replies) → Review (what is unanswered) → Submit once → Results (score, feedback, rubric version). Work autosaves; a reload resumes the attempt; a submitted result is immutable.
 
 ## Stack
-Next.js 16 (React 19, TypeScript 6, Tailwind 4) · FastAPI · SQLAlchemy 2 + Alembic · SQLite (WAL, one worker) · Playwright and pytest · Docker Compose. Exact versions: `frontend/package-lock.json`, `backend/requirements.lock`.
+Next.js 16 (React 19, TypeScript 6, Tailwind 4) · FastAPI · SQLAlchemy 2 + Alembic · SQLite for local development (WAL) and PostgreSQL (psycopg 3) for the deployment · one backend worker · Playwright and pytest · Docker. Exact versions: `frontend/package-lock.json`, `backend/requirements.lock`.
 
 ## Run locally
 Requires Python 3.13 and Node 24 LTS.
@@ -42,30 +42,39 @@ Open http://localhost:3000 (the API container publishes no port). Data lives in 
 cd backend; .\.venv\Scripts\python -m pytest -p no:warnings
 cd frontend; npm run typecheck; npm run lint; npm run build
 cd frontend; $env:PW_CHANNEL='chrome'; npx playwright test      # uses installed Chrome; run after the build
+# PostgreSQL: docker run -d --name veyr-pg -e POSTGRES_PASSWORD=pgtest -e POSTGRES_DB=veyr -p 127.0.0.1:55432:5432 postgres:17-alpine
+cd backend; $env:VEYRSEC_TEST_PG_URL='postgresql://postgres:pgtest@127.0.0.1:55432/veyr'; .\.venv\Scripts\python -m pytest -p no:warnings   # the shared suite plus tests/test_postgres.py on PostgreSQL
 cd frontend; npx playwright install firefox webkit   # then run the three specs above with a Firefox/WebKit project added to a copy of playwright.config.ts
 ```
 Scoring is checked against independent fixtures (`scenarios/glass-ledger/fixtures/expected.json`): 100 / 53 / 0 / 24 / 96.
 
-## Deploy to the employer AWS instance
-Prerequisites (none confirmed yet, so nothing has been contacted): SSH user and key authorized for `13.220.125.42`; OS, CPU, RAM and disk; existing services and Nginx layout; ports 80/443 availability; permission to install or use Docker; a DNS name pointing at the instance and a valid certificate (for example certbot). Do not use a bare IP: production requires HTTPS and Secure cookies.
+## Deploy (Render + Neon, free tier)
+**Why:** Render's free filesystem is ephemeral, so SQLite cannot hold assessment data there. Neon's free PostgreSQL is persistent (1 GB per project, compute scales to zero after 5 minutes idle; checked 2026-12-02 at [neon.com/faqs/free-plan-limits-and-quotas](https://neon.com/faqs/free-plan-limits-and-quotas)). Render's own free Postgres expires 30 days after creation, so it is not used. A paid Render service with a persistent disk would keep SQLite but is not free ([render.com/docs/free](https://render.com/docs/free)). Cost: **$0**.
 
-1. Back up first: `docker run --rm -v veyrsec_veyrsec-data:/data -v "$PWD":/b alpine cp /data/veyrsec.db /b/veyrsec-backup.db` (a copy while idle; for a hot copy use `sqlite3 /data/veyrsec.db ".backup ..."`). Rollback = redeploy the previous image tag and restore that file.
-2. Copy `deployment/.env.example` to `deployment/.env` and set `VEYRSEC_ENVIRONMENT=production`, `VEYRSEC_COOKIE_SECURE=true`, `VEYRSEC_ALLOWED_ORIGINS=["https://<host>"]`, `VEYRSEC_CLIENT_IP_HEADER=x-real-ip`. No secrets are needed.
-3. `cd deployment; docker compose -p veyrsec up -d --build`. The web container listens on `127.0.0.1:3000` only.
-4. Add `deployment/nginx/veyrsec.conf.example` as a **new** file in the host Nginx (set host name and certificate paths), `nginx -t`, reload. It redirects HTTP, sends HSTS, and overwrites `X-Real-IP` and `X-Forwarded-For`. Do not edit existing server blocks.
-5. Smoke test: `GET /api/health/ready` returns ready; a full assessment scores 100 for the fixture answers; `/api/docs` returns 404; the cookie is `Secure; HttpOnly`.
+**Architecture:** one Render web service, one container ([deployment/render/Dockerfile](deployment/render/Dockerfile)): `supervise.py` starts FastAPI on `127.0.0.1:8000` (private) and Next.js on Render's `$PORT`; Next proxies `/api` to FastAPI, so the browser stays same-origin. Either process dying stops the container so Render restarts it; SIGTERM stops both cleanly. Blueprint: [render.yaml](render.yaml).
 
-Production refuses to start unless Secure cookies are on and every allowed origin is `https://`.
+**Manual steps (dashboards; no secrets go through chat or Git):**
+1. Commit and push the repository (it stays private). In Render, install the GitHub app for this repository only.
+2. Neon: new project `veyrsec`, PostgreSQL 17, region AWS US East 1 (N. Virginia). Copy the **direct** connection string (turn "Connection pooling" off): the app uses row locks and an advisory lock that a transaction pooler breaks.
+3. Render: New > Blueprint > this repository > paste the Neon string into `VEYRSEC_DATABASE_URL` > Apply. Free plan, region Virginia.
+4. First start runs the Alembic migration and seeds both scenario versions (idempotent). Health check: `/api/health` (no database access, so it does not wake Neon).
+
+**Free-tier limits:** the service spins down after 15 minutes without traffic and takes about a minute to wake; Neon also wakes on the first query (a few seconds). 512 MB RAM and 0.1 CPU: measured idle about 120 MB and 45 s to healthy at those limits. Render may restart it at any time. Nothing pings the service to prevent this.
+
+**Environment (see render.yaml):** `VEYRSEC_ENVIRONMENT=production`, `VEYRSEC_COOKIE_SECURE=true`, `VEYRSEC_ALLOWED_ORIGINS` (defaults to Render's `RENDER_EXTERNAL_URL`, an https origin), `VEYRSEC_CLIENT_IP_HEADER=cf-connecting-ip`, `VEYRSEC_DATABASE_URL` (secret). Production refuses to start without Secure cookies and https origins.
+
+### Alternative: any Docker host with Nginx (for example the AWS instance)
+Not deployed (no access was ever confirmed). Compose files in `deployment/` keep SQLite on a named volume; add `deployment/nginx/veyrsec.conf.example` as a new file in the host Nginx (it sends HSTS and overwrites `X-Real-IP`; set `VEYRSEC_CLIENT_IP_HEADER=x-real-ip`). Back up first by copying `/data/veyrsec.db`; rollback is the previous image plus that file.
 
 ## Architecture in brief
-Browser → Nginx (TLS, overwrites client-address headers) → Next.js (UI and same-origin `/api` proxy, nonce CSP) → FastAPI (validated assessment state, scoring) → SQLite. FastAPI owns scoring; the client never sends points. Twelve tables, one result per attempt, optimistic revisions per answer slot, atomic submit. Full detail: [Architecture.md](docs/Architecture.md).
+Browser → TLS edge (Render, or Nginx) → Next.js (UI and same-origin `/api` proxy, nonce CSP) → FastAPI (validated assessment state, scoring) → SQLite locally, PostgreSQL (Neon) when deployed. FastAPI owns scoring; the client never sends points. Twelve tables, one result per attempt, optimistic revisions per answer slot, atomic submit. Full detail: [Architecture.md](docs/Architecture.md).
 
-Important decisions: SQLite with one worker (simple, transactional, adequate for a sandbox; the rate limiter is per process); anonymous ownership token in an HttpOnly cookie instead of accounts (no personal data); deterministic rubric instead of AI scoring (explainable, reproducible); nonce-based CSP; production configuration gate.
+Important decisions: one worker (the rate limiter is per process); SQLite locally and PostgreSQL deployed, with the same guarantees rebuilt per engine (`BEGIN IMMEDIATE` vs a `FOR UPDATE` row lock on the attempt, triggers on both); anonymous ownership token in an HttpOnly cookie instead of accounts (no personal data); deterministic rubric instead of AI scoring (explainable, reproducible); nonce-based CSP; production configuration gate.
 
 ## Known limitations
 - The three skill definitions are **provisional** until the employer confirms them. Rubric 1.0.0.
 - Choices are recognition-based, and written prose (inbox replies, notes) is **stored but not automatically scored**; this is disclosed in every result.
-- SQLite and an in-process rate limiter assume a single worker. PostgreSQL is untested.
+- An in-process rate limiter assumes a single worker. Free hosting cold-starts after 15 idle minutes.
 - `style-src` keeps `'unsafe-inline'` (React inline styles).
 - WebKit was tested through Playwright, which is not Safari. No screen-reader walkthrough and no real touch devices. Automated axe checks only.
 - No live deployment yet.

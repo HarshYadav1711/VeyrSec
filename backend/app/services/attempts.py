@@ -1,5 +1,5 @@
 """Assessment lifecycle. Every function here runs inside ONE database transaction opened by the route
-(`db.write()` = BEGIN IMMEDIATE), so the status check, revision compare and write are a single atomic step."""
+(`db.write()` = BEGIN IMMEDIATE on SQLite, a FOR UPDATE row lock on the attempt on PostgreSQL), so the status check, revision compare and write are a single atomic step."""
 import hashlib
 import uuid
 from datetime import UTC, datetime
@@ -38,7 +38,10 @@ def owned_attempt(s: Session, attempt_id: str, token: str | None) -> Attempt:
     """Capability check. Missing cookie -> 401; any attempt that is not this cookie's -> 404 (no existence leak)."""
     if not token:
         raise ApiError(401, "NO_SESSION", "No assessment session. Start an attempt first.")
-    attempt = s.scalar(select(Attempt).where(Attempt.id == attempt_id, Attempt.owner_token_hash == hash_token(token)))
+    q = select(Attempt).where(Attempt.id == attempt_id, Attempt.owner_token_hash == hash_token(token))
+    if s.info.get("write"):
+        q = q.with_for_update()  # PostgreSQL: serialize all writers of this attempt; no-op on SQLite (BEGIN IMMEDIATE does it)
+    attempt = s.scalar(q)
     if attempt is None:
         raise ApiError(404, "NOT_FOUND", "Attempt not found.")
     return attempt

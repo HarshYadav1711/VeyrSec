@@ -1,0 +1,17 @@
+# Render Blueprint: one free web service (FastAPI + Next.js in one container). Data lives in Neon PostgreSQL, never on Render's
+# ephemeral disk. Create it with: Dashboard > New > Blueprint > this repository, then paste the Neon DIRECT connection string
+# into VEYRSEC_DATABASE_URL when prompted (it is a secret and is not stored in Git).
+services:
+  - type: web
+    name: veyrsec
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./deployment/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health   # liveness only: does not touch the database, so health checks never wake Neon
+    envVars:
+      - { key: VEYRSEC_ENVIRONMENT, value: production }
+      - { key: VEYRSEC_COOKIE_SECURE, value: "true" }
+      - { key: VEYRSEC_CLIENT_IP_HEADER, value: cf-connecting-ip }   # set by Render's edge; verified in docs/WALKTHROUGH.md section 15
+      - { key: VEYRSEC_DATABASE_URL, sync: false }

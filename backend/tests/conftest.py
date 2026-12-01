@@ -1,5 +1,6 @@
 import copy
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -31,8 +32,19 @@ def evidence_used(decisions: dict) -> list[str]:
     return sorted({e for p in decisions.values() for f in EVIDENCE_FIELDS for e in p.get(f, [])})
 
 
+PG_URL = os.environ.get("VEYRSEC_TEST_PG_URL")  # e.g. postgresql://postgres:pw@127.0.0.1:55432/veyr ; run the suite against PostgreSQL
+
+
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
+    if PG_URL:  # fresh empty schema per test; the app's own lifespan then migrates and seeds it
+        from sqlalchemy import create_engine, text
+        eng = create_engine(PG_URL.replace("postgresql://", "postgresql+psycopg://", 1), isolation_level="AUTOCOMMIT")
+        with eng.connect() as c:
+            c.execute(text("DROP SCHEMA public CASCADE"))
+            c.execute(text("CREATE SCHEMA public"))
+        eng.dispose()
+        return Settings(database_url=PG_URL, attempts_per_ip_per_hour=10_000)
     return Settings(database_url=f"sqlite:///{(tmp_path / 'veyr.db').as_posix()}", attempts_per_ip_per_hour=10_000)
 
 

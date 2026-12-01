@@ -9,5 +9,5 @@ backend/data
 *.pdf
 frontend/shots
 frontend/test-results
-deployment
+deployment/.env
 presentation

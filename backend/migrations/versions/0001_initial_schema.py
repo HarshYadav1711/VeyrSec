@@ -6,7 +6,7 @@ Revises:
 from alembic import op
 import sqlalchemy as sa
 
-# Defence in depth for submission integrity (SQLite only): once an attempt is SUBMITTED the database itself
+# Defence in depth for submission integrity (SQLite triggers below; PostgreSQL equivalents in _pg_triggers): once an attempt is SUBMITTED the database itself
 # refuses writes to its records and to its result, even from code that forgets the service-level check.
 GUARDED = ("decisions", "responses", "notes", "action_events")
 SUBMITTED = "(SELECT status FROM attempts WHERE id = {ref}) = 'SUBMITTED'"
@@ -37,6 +37,36 @@ def _triggers() -> list[str]:
         "CREATE TRIGGER trg_results_insert_guard BEFORE INSERT ON results "
         "WHEN (SELECT status FROM attempts WHERE id = NEW.attempt_id) != 'IN_PROGRESS' "
         "BEGIN SELECT RAISE(ABORT, 'attempt_submitted'); END",
+    ]
+    return stmts
+
+
+def _pg_triggers() -> list[str]:
+    """PostgreSQL twin of _triggers(): same rules, same messages ('attempt_submitted', 'result_immutable')."""
+    child = ("CREATE FUNCTION veyr_guard_child() RETURNS trigger LANGUAGE plpgsql AS $f$ DECLARE st text; BEGIN "
+             "SELECT status INTO st FROM attempts WHERE id = (CASE WHEN TG_OP = 'INSERT' THEN NEW.attempt_id ELSE OLD.attempt_id END); "
+             "IF st = 'SUBMITTED' THEN RAISE EXCEPTION 'attempt_submitted'; END IF; "
+             "IF TG_OP = 'DELETE' THEN RETURN OLD; END IF; RETURN NEW; END $f$")
+    link = ("CREATE FUNCTION veyr_guard_link() RETURNS trigger LANGUAGE plpgsql AS $f$ DECLARE st text; BEGIN "
+            "SELECT a.status INTO st FROM decisions d JOIN attempts a ON a.id = d.attempt_id "
+            "WHERE d.id = (CASE WHEN TG_OP = 'INSERT' THEN NEW.decision_id ELSE OLD.decision_id END); "
+            "IF st = 'SUBMITTED' THEN RAISE EXCEPTION 'attempt_submitted'; END IF; "
+            "IF TG_OP = 'DELETE' THEN RETURN OLD; END IF; RETURN NEW; END $f$")
+    abort = ("CREATE FUNCTION veyr_abort() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN "
+             "RAISE EXCEPTION '%', TG_ARGV[0]; END $f$")
+    result_insert = ("CREATE FUNCTION veyr_guard_result_insert() RETURNS trigger LANGUAGE plpgsql AS $f$ DECLARE st text; BEGIN "
+                     "SELECT status INTO st FROM attempts WHERE id = NEW.attempt_id; "
+                     "IF st <> 'IN_PROGRESS' THEN RAISE EXCEPTION 'attempt_submitted'; END IF; RETURN NEW; END $f$")
+    stmts = [child, link, abort, result_insert]
+    for table in GUARDED:
+        stmts.append(f"CREATE TRIGGER trg_{table}_locked BEFORE INSERT OR UPDATE OR DELETE ON {table} "
+                     "FOR EACH ROW EXECUTE FUNCTION veyr_guard_child()")
+    stmts += [
+        "CREATE TRIGGER trg_evidence_links_locked BEFORE INSERT OR DELETE ON evidence_links FOR EACH ROW EXECUTE FUNCTION veyr_guard_link()",
+        "CREATE TRIGGER trg_attempts_locked BEFORE UPDATE OR DELETE ON attempts FOR EACH ROW WHEN (OLD.status = 'SUBMITTED') "
+        "EXECUTE FUNCTION veyr_abort('attempt_submitted')",
+        "CREATE TRIGGER trg_results_locked BEFORE UPDATE OR DELETE ON results FOR EACH ROW EXECUTE FUNCTION veyr_abort('result_immutable')",
+        "CREATE TRIGGER trg_results_insert_guard BEFORE INSERT ON results FOR EACH ROW EXECUTE FUNCTION veyr_guard_result_insert()",
     ]
     return stmts
 
@@ -218,8 +248,12 @@ def upgrade() -> None:
     sa.UniqueConstraint('decision_id', 'field_name', 'evidence_item_id')
     )
 
-    if op.get_bind().dialect.name == "sqlite":
+    dialect = op.get_bind().dialect.name
+    if dialect == "sqlite":
         for stmt in _triggers():
+            op.execute(stmt)
+    elif dialect == "postgresql":
+        for stmt in _pg_triggers():
             op.execute(stmt)
 
 
@@ -242,3 +276,6 @@ def downgrade() -> None:
     op.drop_table('findings')
     op.drop_table('evidence_items')
     op.drop_table('scenario_versions')
+    if op.get_bind().dialect.name == "postgresql":  # dropping the tables dropped their triggers
+        for fn in ("veyr_guard_child", "veyr_guard_link", "veyr_abort", "veyr_guard_result_insert"):
+            op.execute(f"DROP FUNCTION IF EXISTS {fn}()")

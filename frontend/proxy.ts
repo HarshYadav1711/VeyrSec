@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
  * Strict, nonce-based Content Security Policy (Next 16 `proxy`, formerly middleware). A fresh nonce per request is why
  * every route is rendered dynamically (see `connection()` in app/layout.tsx). Scripts: only 'self' + nonce (+ strict-dynamic
  * for the chunks Next loads). Styles keep 'unsafe-inline' because React emits style="" attributes (progress widths);
- * that cannot execute script. HSTS / upgrade-insecure-requests belong to the TLS-terminating reverse proxy.
+ * that cannot execute script. Behind a TLS-terminating proxy that does not add HSTS itself (Nginx config, Render), production pages send it here.
  */
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
@@ -26,6 +26,7 @@ export function proxy(request: NextRequest) {
   headers.set("Content-Security-Policy", csp);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", csp);
+  if (process.env.VEYRSEC_ENVIRONMENT === "production") response.headers.set("Strict-Transport-Security", "max-age=31536000");
   return response;
 }
 

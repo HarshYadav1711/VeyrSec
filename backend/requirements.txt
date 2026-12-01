@@ -5,3 +5,4 @@ pydantic-settings==2.16.3
 SQLAlchemy==2.1.9
 alembic==1.20.1
 uvicorn==0.55.0
+psycopg[binary]==3.3.9   # PostgreSQL driver (TLS via libpq); used when VEYRSEC_DATABASE_URL is a postgres URL
